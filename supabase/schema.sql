@@ -58,6 +58,14 @@ create policy "update own profile" on public.profiles
 revoke update on public.profiles from authenticated, anon;
 grant update (full_name, track, doing, state, last_active) on public.profiles to authenticated;
 revoke insert, delete on public.profiles from authenticated, anon;
+-- explicit table grants (newer projects don't always grant these by default)
+grant usage on schema public to authenticated;
+grant select on public.profiles, public.units to authenticated;
+grant insert, update, delete on public.units to authenticated;
+-- profiles for accounts created before this script ran
+insert into public.profiles (id, email, full_name)
+select id, email, coalesce(raw_user_meta_data->>'full_name', '') from auth.users
+on conflict (id) do nothing;
 
 drop policy if exists "signed-in users read units" on public.units;
 create policy "signed-in users read units" on public.units
