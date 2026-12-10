@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physics Hub</title>
+<meta name="description" content="Physics Hub: lessons, videos, practice questions and graded quizzes for General, AP and IB Physics.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bright, encouraging, clear; a place students want to open.
+   IDEA: a physics lab notebook: graph paper, a projectile arc, answers marked in coral pen.
+   PICTURE: cobalt hero band with a drawn trajectory and velocity vectors; worksheets are the picture inside units.
+   COLOUR and TYPE: cobalt #2340d8 dominant, coral #ff6b4a accent, mint for correct; Outfit headings + Inter.
+   LAYOUT: sticky top bar, full-width hero band, four section tiles, unit cards; one calm column for questions. */
+:root{color-scheme:light dark;--bg:light-dark(#f7f9ff,#0d1222);--panel:light-dark(#fff,#151c31);--ink:light-dark(#121833,#e9edf8);--mute:light-dark(#596182,#9ba5c2);--line:light-dark(#dde3f3,#273152);--grid:light-dark(#eaeffc,#141b30);--co:light-dark(#2340d8,#6f8bff);--co2:light-dark(#e8ecfe,#1b2550);--band:light-dark(#2340d8,#1a2a86);--coral:light-dark(#e94e2b,#ff7d5e);--ok:light-dark(#127a4c,#4fd39a);--okbg:light-dark(#e3f7ec,#10301f);--bad:light-dark(#b42318,#ff8f85);--badbg:light-dark(#fdecea,#3a1613)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .45em;font-weight:700}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:26px}h3{font-size:19px;font-weight:600}
+a{color:var(--co)}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px max(4vw,16px);background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.logo{font:700 21px Outfit,sans-serif;display:flex;gap:9px;align-items:center;color:var(--ink);text-decoration:none}
+.nav{display:flex;flex-wrap:wrap;gap:4px;flex:1}
+.nav a{padding:8px 12px;border-radius:9px;text-decoration:none;color:var(--mute);font-weight:500;font-size:15px}
+.nav a.on{background:var(--co2);color:var(--co)}
+.who{font-size:14px;color:var(--mute);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.band{background:var(--band);color:#fff;padding:clamp(28px,5vw,60px) max(5vw,16px);position:relative;overflow:hidden}
+.band::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff14 1px,transparent 1px),linear-gradient(90deg,#ffffff14 1px,transparent 1px);background-size:26px 26px}
+.band>*{position:relative}
+.hero{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:center}
+.hero p{color:#dfe5ff;max-width:52ch}
+.hero .pic svg{width:100%;height:auto;display:block}
+.ring{display:flex;gap:16px;align-items:center;margin-top:18px}
+.ring b{font:700 34px Outfit,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:clamp(22px,4vw,44px) max(4vw,16px) 80px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin:0 0 34px}
+.courses{display:flex;flex-wrap:wrap;gap:10px 22px;margin:0 0 26px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:16px}.cg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.cg>span{font:600 13px Inter,sans-serif;color:var(--mute);margin-right:4px}
+.chip{font:600 14px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:20px;padding:7px 14px;min-height:38px;cursor:pointer}.chip:hover{border-color:var(--co)}.chip.on{background:var(--co);border-color:var(--co);color:#fff}
+.tile{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;min-height:84px;transition:transform .15s,border-color .15s}
+.tile:hover{border-color:var(--co);transform:translateY(-2px)}
+.tile .ic{flex:none;width:48px;height:48px;border-radius:13px;display:grid;place-items:center;background:var(--co2);color:var(--co)}
+.tile:nth-child(2) .ic{background:light-dark(#ffece6,#3a1d15);color:var(--coral)}.tile:nth-child(3) .ic{background:var(--okbg);color:var(--ok)}.tile:nth-child(4) .ic{background:light-dark(#f4eaff,#2c1c45);color:light-dark(#7a35d6,#c19bff)}
+.tile b{font:600 18px Outfit,sans-serif;display:block}
+.btn{font:600 16px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:11px;border:1px solid var(--co);background:var(--co);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.ghost{background:transparent;color:var(--co)}.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.btn.warn{border-color:var(--bad);color:var(--bad);background:transparent}
+.btn.coral{background:var(--coral);border-color:var(--coral)}
+.btn:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.mute{color:var(--mute)}.small{font-size:14px}
+.note{padding:12px 16px;border-radius:12px;background:var(--co2);font-size:15px;margin:0 0 18px}
+.tracks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin:20px 0}
+.track{text-align:left;font:inherit;color:inherit;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:16px;cursor:pointer}
+.track b{display:block;font:600 19px Outfit,sans-serif}.track.on{border-color:var(--co);background:var(--co2)}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--co);border-radius:6px}.bar.m i{background:var(--ok)}
+.tag{display:inline-block;font-size:13px;padding:2px 9px;border-radius:20px;background:var(--co2);color:var(--co);font-weight:600;white-space:nowrap}.tag.ok{background:var(--okbg);color:var(--ok)}
+.unit{display:flex;flex-direction:column;gap:10px}.row{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 22px;border-bottom:1px solid var(--line)}
+.tabs button{font:600 15px Inter,sans-serif;background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;color:var(--mute);cursor:pointer;min-height:44px}
+.tabs button.on{color:var(--co);border-color:var(--co)}
+.lesson{max-width:72ch}.eq{font:600 19px Outfit,sans-serif;padding:10px 16px;border-left:4px solid var(--coral);background:var(--co2);border-radius:0 10px 10px 0;margin:12px 0}
+.q{margin:0 0 16px}.qn{font:700 14px Outfit,sans-serif;color:var(--coral);margin-bottom:4px}
+.qt{white-space:pre-wrap}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opt{font:inherit;color:inherit;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:11px 14px;min-height:44px;cursor:pointer;display:flex;gap:10px}
+.opt .l{font-weight:700;color:var(--mute)}
+.opt:not(:disabled):hover{border-color:var(--co)}
+.opt.sel{border-color:var(--co);background:var(--co2)}.opt.good{border-color:var(--ok);background:var(--okbg)}.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default;color:inherit}
+.part{border-top:1px dashed var(--line);padding-top:14px;margin-top:14px}
+.ans{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+input,textarea,select{font:16px Inter,sans-serif;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+.ans input{width:170px}textarea{min-height:96px;resize:vertical}
+.fb{margin-top:12px;padding:11px 14px;border-radius:11px;font-size:15px;white-space:pre-wrap}
+.fb.ok{background:var(--okbg);color:var(--ok)}.fb.bad{background:var(--badbg);color:var(--bad)}.fb.sol{background:var(--co2);color:var(--ink)}
+.fb b{color:inherit}
+.res{display:flex;gap:14px;align-items:center}.res .ic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--co2);color:var(--co)}
+.media video,.media img{width:100%;border-radius:12px;background:#000;margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0 22px}
+.stat b{display:block;font:700 clamp(28px,4vw,38px) Outfit,sans-serif}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mute);font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--line);margin-right:6px}.dot.live{background:var(--ok);box-shadow:0 0 0 4px var(--okbg)}
+details summary{cursor:pointer;color:var(--co);font-weight:500;min-height:32px}
+.edit{border:2px dashed var(--coral);background:light-dark(#fff8f5,#1d1720)}
+.edit h3{color:var(--coral)}.edit label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.chk{display:flex;flex-wrap:wrap;gap:8px 16px}.chk label{font-weight:400;display:flex;gap:6px;align-items:center;margin:0}.chk input{width:auto;min-height:0}
+.optrow{display:flex;gap:8px;align-items:center}.optrow input[type=radio]{width:22px;min-height:22px;flex:none}
+.prow{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}
+.empty{padding:28px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:16px}
+.toggle{font:600 14px Inter,sans-serif;border-radius:20px;padding:7px 14px;border:1px solid var(--coral);color:var(--coral);background:transparent;cursor:pointer;min-height:36px}
+.toggle.on{background:var(--coral);color:#fff}
+.authwrap{max-width:460px;margin:0 auto}.authcard label{display:block;font-weight:600;font-size:14px;margin:14px 0 4px}.authcard h2{margin-bottom:6px}
+.foot{font-size:13px;color:var(--mute);margin-top:44px;border-top:1px solid var(--line);padding-top:14px}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#home"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="3.2" fill="#ff6b4a"/><g fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="14" cy="14" rx="12" ry="5"/><ellipse cx="14" cy="14" rx="12" ry="5" transform="rotate(60 14 14)"/><ellipse cx="14" cy="14" rx="12" ry="5" transform="rotate(-60 14 14)"/></g></svg>Physics Hub</a>
+  <nav class="nav" id="nav"></nav>
+  <span class="who"><span id="who">Signing you in…</span><span id="edt"></span></span>
+</header>
+<div id="hero"></div>
+<main id="app"><p class="mute">Loading your hub…</p></main>
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const TRACKS=[
+ {id:'gen',name:'General Physics',sub:'Grades 9–12, algebra-based'},
+ {id:'ap1',name:'AP Physics 1',sub:'Algebra-based mechanics'},
+ {id:'ap2',name:'AP Physics 2',sub:'Fluids, thermo, E&M, optics, modern'},
+ {id:'apcm',name:'AP Physics C: Mechanics',sub:'Calculus-based mechanics'},
+ {id:'apce',name:'AP Physics C: E&M',sub:'Calculus-based electricity and magnetism'},
+ {id:'ibsl',name:'IB Physics SL',sub:'Standard level'},
+ {id:'ibhl',name:'IB Physics HL',sub:'Higher level'}];
+const SECT=[
+ {id:'slides',name:'Slides',sub:'Presentations for each unit',ic:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M7 12l3-3 2 2 4-4"/>'},
+ {id:'videos',name:'Videos',sub:'Watch and learn',ic:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor"/>'},
+ {id:'mcq',short:'MCQ',name:'Multiple choice',sub:'Instant marking with explanations',ic:'<circle cx="6" cy="7" r="2"/><circle cx="6" cy="17" r="2" fill="currentColor"/><path d="M11 7h9M11 17h9"/>'},
+ {id:'frq',short:'FRQ',name:'Free response',sub:'Show your working, see the correction',ic:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>'}];
+const QIC='<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4"/>';
+const MASTER=0.8,LIVE=5*60e3,TOL=0.02;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>{u=String(u||'').trim();return/^https:\/\//i.test(u)?u:''};
+const ico=(p,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const num=r=>parseFloat(String(r).replace(/,/g,'').replace(/\s*[x×*]\s*10\s*\^\s*/i,'e').replace(/\s+/g,''));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const LET='ABCD';
+let sb=null,prof=null,me=null,myName='',isT=false,saveOK=false,st=null,units=[],uReady=false,roster=[],names={},editing=false,tab='lesson',pending=false,rosterSub=null,qr=null,qres=null;
+const blank=()=>({track:null,started:Date.now(),lastActive:Date.now(),doing:'',ws:{}});
+const trackName=id=>TRACKS.find(t=>t.id===id)?.name||'No course yet';
+function ago(t){if(!t)return'never';const m=Math.round((Date.now()-t)/6e4);if(m<1)return'just now';if(m<60)return m+' min ago';const h=Math.round(m/60);if(h<24)return h+' h ago';return Math.round(h/24)+' d ago'}
+function tally(ws,u){const w=ws?.[u.id]||{};let n=0,c=0;for(const q of u.mcq||[]){n++;if(w.mcq?.[q.id]?.ok)c++}for(const q of u.frq||[])for(const p of q.parts||[]){n++;if(w.frq?.[q.id]?.[p.id]?.ok)c++}return{c,n,p:n?c/n:0}}
+const tt=u=>u.titles?.[st?.track]||u.title;const ord=u=>u.orders?.[st?.track]??u.order??0;
+const myUnits=()=>units.slice().sort((a,b)=>ord(a)-ord(b)).filter(u=>isT&&editing||!st?.track||(u.tracks||[]).includes(st.track)||(isT&&!(u.tracks||[]).length));
+
+// ---------- saving student work (one write at a time)
+let saving=false,dirty=false;
+async function save(){if(!saveOK||!st)return;if(saving){dirty=true;return}saving=true;try{st.lastActive=Date.now();const{error}=await sb.from('profiles').update({track:st.track,doing:st.doing||'',last_active:new Date().toISOString(),state:{started:st.started,ws:st.ws,quizzes:st.quizzes||[]}}).eq('id',me);if(error)throw error}catch(e){msg('Couldn’t save just now. It will try again with your next answer.')}saving=false;if(dirty){dirty=false;save()}}
+function msg(t){const n=$('#flash');if(n)n.textContent=t}
+async function putUnit(u){const o=clone(u);delete o.id;try{const{error}=await sb.from('units').upsert({id:u.id,data:o,updated_at:new Date().toISOString()});if(error)throw error;const i=units.findIndex(x=>x.id===u.id);if(i<0)units.push(clone(u));else units[i]=clone(u);rerender();return true}catch(e){msg('Couldn’t save that change. Check your connection and try again.');return false}}
+
+// ---------- routing and chrome
+function route(){const h=location.hash.slice(1)||'home';return h.startsWith('unit-')?{v:'unit',id:h.slice(5)}:{v:h}}
+function chrome(){const r=route();const items=[['home','Home'],...SECT.map(s=>[s.id,s.short||s.name]),['quiz','Quizzes']];if(isT)items.push(['teacher','Class']);
+ $('#nav').innerHTML=items.map(([h,l])=>`<a href="#${h}" class="${r.v===h?'on':''}">${l}</a>`).join('');
+ $('#edt').innerHTML=isT&&r.v!=='teacher'?`<button class="toggle ${editing?'on':''}" id="tgl">${editing?'Done editing':'Add or edit content'}</button>`:''}
+function render(){if(!st)return;pending=false;chrome();const r=route();$('#hero').innerHTML='';
+ if(r.v==='teacher'&&isT)return teacher();
+ if(!st.track&&!isT||r.v==='track')return pickTrack();
+ if(!uReady){$('#app').innerHTML='<p class="mute">Loading units…</p>';return}
+ if(r.v==='unit'){const u=units.find(x=>x.id===r.id);if(u)return unitPage(u)}
+ if(SECT.some(s=>s.id===r.v))return sectionPage(r.v);
+ if(r.v==='quiz')return quizPage();
+ home()}
+function pickTrack(){$('#app').innerHTML=`<h1>Which physics course are you taking?</h1><p class="mute">This sets which units you see. You can change it any time.</p>
+ <div class="tracks">${TRACKS.map(t=>`<button class="track ${st.track===t.id?'on':''}" data-act="track" data-t="${t.id}"><b>${t.name}</b><span class="mute small">${t.sub}</span></button>`).join('')}</div>`}
+
+function heroPic(){return`<svg viewBox="0 0 460 280" role="img" aria-label="A ball launched in a curved path, with arrows showing its velocity">
+ <path d="M30 250H440" stroke="#ffffff" stroke-opacity=".7" stroke-width="2"/>
+ <path d="M40 248 Q215 -40 410 248" fill="none" stroke="#ffffff" stroke-opacity=".85" stroke-width="2.5" stroke-dasharray="3 9" stroke-linecap="round"/>
+ ${[[40,248],[82,187],[132,137],[191,108],[250,108]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${5+i*.4}" fill="#ffffff" fill-opacity="${.25+i*.1}"/>`).join('')}
+ <circle cx="410" cy="246" r="0"/>
+ <g><circle cx="295" cy="127" r="18" fill="#ff6b4a"/><circle cx="289" cy="121" r="6" fill="#fff" fill-opacity=".45"/></g>
+ <path d="M313 127h52" stroke="#7ef0c0" stroke-width="4" stroke-linecap="round"/><path d="M357 119l10 8-10 8" fill="none" stroke="#7ef0c0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M295 145v40" stroke="#ffd2c6" stroke-width="4" stroke-linecap="round"/><path d="M287 177l8 10 8-10" fill="none" stroke="#ffd2c6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+ <text x="374" y="133" fill="#7ef0c0" font-family="Outfit" font-size="18" font-weight="600">vₓ</text>
+ <text x="306" y="190" fill="#ffd2c6" font-family="Outfit" font-size="18" font-weight="600">v<tspan font-size="13" dy="4">y</tspan></text>
+ <text x="40" y="272" fill="#ffffff" fill-opacity=".8" font-family="Inter" font-size="13">launch</text></svg>`}
+
+function home(){const list=myUnits();let c=0,n=0,mast=0;for(const u of list){const t=tally(st.ws,u);c+=t.c;n+=t.n;if(t.n&&t.p>=MASTER)mast++}
+ const pct=n?Math.round(c/n*100):0;
+ $('#hero').innerHTML=`<section class="band"><div class="hero"><div><p style="margin:0 0 6px;font-weight:600;color:#fff">${myName?'Welcome back, '+esc(myName.split(' ')[0]):'Welcome to Physics Hub'}</p><h1>${st.track?esc(trackName(st.track)):'All courses'}</h1>
+ <p>Learn each unit, watch, practise with instant marking, then test yourself with a graded quiz.</p>
+ <div class="ring"><svg width="74" height="74" viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="31" fill="none" stroke="#ffffff33" stroke-width="8"/><circle cx="37" cy="37" r="31" fill="none" stroke="#7ef0c0" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(pct/100*194.8).toFixed(1)} 300" transform="rotate(-90 37 37)"/></svg><div><b>${pct}%</b><div class="small" style="color:#dfe5ff">of questions right · ${mast} of ${list.length} units mastered</div></div></div>
+ </div><div class="pic">${heroPic()}</div></div></section>`;
+ const tiles=`<div class="tiles">${SECT.map(s=>{const k=list.reduce((a,u)=>a+(u[s.id]||[]).length,0);return`<a class="tile" href="#${s.id}"><span class="ic">${ico(s.ic,26)}</span><span><b>${s.name}</b><span class="small mute">${k} ${s.id==='slides'?'deck':s.id==='videos'?'video':'question'}${k===1?'':'s'} · ${s.sub}</span></span></a>`}).join('')}<a class="tile" href="#quiz"><span class="ic" style="background:light-dark(#fff4d6,#3a2f10);color:light-dark(#a86200,#ffc857)">${ico(QIC,26)}</span><span><b>Quizzes</b><span class="small mute">Timed tests · final grade and advice</span></span></a></div>`;
+ const cards=list.map(u=>{const t=tally(st.ws,u),m=t.n&&t.p>=MASTER;return`<div class="card unit"><div class="row"><h3 style="margin:0">${esc(tt(u))}</h3>${m?'<span class="tag ok">Mastered</span>':t.c?'<span class="tag">In progress</span>':''}</div>
+  <p class="mute small" style="margin:0">${esc(u.blurb)}</p><p class="small mute" style="margin:0">${(u.slides||[]).length} slides · ${(u.videos||[]).length} videos · ${(u.mcq||[]).length} MCQ · ${(u.frq||[]).length} FRQ</p>
+  <div class="bar ${m?'m':''}"><i style="width:${Math.round(t.p*100)}%"></i></div><div class="row"><span class="small mute">${t.n?`${t.c} of ${t.n} right`:'Lesson and videos ready'}</span><a class="btn sm ${t.c?'ghost':''}" href="#unit-${esc(u.id)}">${t.c?'Continue':'Open unit'}</a></div></div>`}).join('');
+ const G=[['General',['gen']],['AP',['ap1','ap2','apcm','apce']],['IB',['ibsl','ibhl']]];
+ const chips=`<div class="courses">${isT?`<div class="cg"><span>Teacher</span><button class="chip ${st.track?'':'on'}" data-act="track" data-t="">All courses</button></div>`:''}${G.map(([g,ids])=>`<div class="cg"><span>${g}</span>${ids.map(id=>`<button class="chip ${st.track===id?'on':''}" data-act="track" data-t="${id}">${esc(trackName(id).replace('AP Physics ','AP ').replace('IB Physics ','IB '))}</button>`).join('')}</div>`).join('')}</div>`;
+ $('#app').innerHTML=`${chips}${tiles}
+ <div class="row"><h2>Your units</h2></div>${editing?newUnitForm():''}
+ ${list.length?`<div class="grid">${cards}</div>`:`<div class="empty">${isT?'No units yet. Turn on “Add or edit content” to create one.':'Your teacher hasn’t added units for this course yet. Check back soon.'}</div>`}
+ <p class="foot">Lessons and questions written for this hub. Reading links go to OpenStax (CC BY 4.0 / CC BY-NC-SA 4.0) and PhET Interactive Simulations, University of Colorado Boulder.</p>`}
+
+// ---------- unit page with tabs
+function unitPage(u){if(st.doing!==tt(u)){st.doing=tt(u);save()}const T=[['lesson','Lesson'],...SECT.map(s=>[s.id,s.name+' ('+(u[s.id]||[]).length+')']),['quiz','Quiz']];
+ if(!T.some(t=>t[0]===tab))tab='lesson';const t=tally(st.ws,u);
+ $('#app').innerHTML=`<p class="small"><a href="#home">← Home</a></p><div class="row"><h1 style="margin:0">${esc(tt(u))}</h1><span class="tag ${t.n&&t.p>=MASTER?'ok':''}">${t.c} of ${t.n} right</span></div>
+ <p class="mute">${esc(u.blurb)}</p><div class="tabs" role="tablist">${T.map(([k,l])=>`<button role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}" data-act="tab" data-tab="${k}">${l}</button>`).join('')}</div>
+ <p id="flash" class="small" role="status"></p><div id="tabbody">${tab==='lesson'?lessonHTML(u):tab==='quiz'?unitQuizHTML(u):sectionHTML(tab,u,false)}</div>`}
+function lessonHTML(u){const body=String(u.lesson||'').split(/\n\s*\n/).filter(Boolean).map(p=>{let h=esc(p.trim()).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');return h.startsWith('= ')?`<div class="eq">${h.slice(2)}</div>`:`<p>${h.replace(/\n/g,'<br>')}</p>`}).join('');
+ const links=(u.links||[]).filter(l=>safeUrl(l.url)).map(l=>`<a href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.title||l.url)}</a>`).join(' · ');
+ return`${editing?unitForm(u):''}<div class="card lesson">${body||'<p class="mute">No lesson text yet.</p>'}${links?`<p class="small">${links}</p>`:''}</div>`}
+
+// ---------- sections (used on unit tabs and on the top-level section pages)
+function sectionPage(k){const s=SECT.find(x=>x.id===k),list=myUnits();
+ $('#app').innerHTML=`<div class="res" style="margin-bottom:8px"><span class="ic">${ico(s.ic,24)}</span><h1 style="margin:0">${s.name}</h1></div><p class="mute">${s.sub}, grouped by unit.</p><p id="flash" class="small" role="status"></p>
+ ${list.length?list.map(u=>`<section style="margin-top:26px"><div class="row"><h2 style="margin:0">${esc(tt(u))}</h2><a class="small" href="#unit-${esc(u.id)}">Open unit</a></div><div style="margin-top:12px">${sectionHTML(k,u,true)}</div></section>`).join(''):'<div class="empty">No units for your course yet.</div>'}`}
+function sectionHTML(k,u,compact){const items=u[k]||[];let out='';
+ if(k==='slides'||k==='videos')out=items.length?`<div class="grid">${items.map(it=>mediaHTML(k,u,it)).join('')}</div>`:(compact&&!editing?'<p class="mute small">Nothing here yet.</p>':'<div class="empty">Nothing here yet.</div>');
+ if(k==='mcq')out=items.length?items.map((q,i)=>mcqHTML(u,q,i)).join(''):'<div class="empty">No multiple-choice questions yet.</div>';
+ if(k==='frq')out=items.length?items.map((q,i)=>frqHTML(u,q,i)).join(''):'<div class="empty">No free-response questions yet.</div>';
+ if(!compact&&(k==='mcq'||k==='frq')&&items.length)out+=`<p><button class="btn ghost sm" data-act="reset" data-u="${esc(u.id)}" data-k="${k}">Clear my ${k==='mcq'?'multiple-choice':'free-response'} answers and retry</button></p>`;
+ return(editing?addForm(k,u):'')+out}
+function delBtn(u,k,id){return editing?`<button class="btn warn sm" data-act="del" data-u="${esc(u.id)}" data-k="${k}" data-id="${esc(id)}">Delete</button>`:''}
+function mediaHTML(k,u,it){const url=safeUrl(it.url);const isFile=!!it.path||url.startsWith('/_blob/');const ytid=(url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([\w-]{11})/)||[])[1];const ct=it.type||'';
+ let view='';if(ytid)view=`<div style="position:relative;padding-top:56.25%;margin-top:10px"><iframe src="https://www.youtube-nocookie.com/embed/${ytid}" title="${esc(it.title)}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:12px"></iframe></div>`;else if(isFile&&k==='videos')view=`<video controls preload="metadata" src="${esc(url)}"></video>`;else if(isFile&&ct.startsWith('image/'))view=`<img alt="${esc(it.title)}" src="${esc(url)}">`;
+ const yt=/youtu\.?be/i.test(url);
+ return`<div class="card media"><div class="res"><span class="ic">${ico(SECT.find(s=>s.id===k).ic)}</span><div style="flex:1"><h3 style="margin:0">${esc(it.title)}</h3><span class="small mute">${isFile?(ct.includes('pdf')?'PDF slides':ct.includes('presentation')||/\.pptx?$/i.test(url)?'PowerPoint':k==='videos'?'Video':'File'):yt?'YouTube':'Link'}</span></div>${delBtn(u,k,it.id)}</div>
+ ${view}${url&&!(isFile&&k==='videos')&&!ytid?`<p style="margin:12px 0 0"><a class="btn sm ghost" href="${esc(url)}" target="_blank" rel="noopener">${k==='videos'?'Watch':'Open slides'} ↗</a></p>`:''}</div>`}
+function mcqHTML(u,q,i){const r=st.ws?.[u.id]?.mcq?.[q.id];const done=!!r;
+ const opts=(q.o||[]).map((o,k)=>{let cls='';if(done){if(k===q.c)cls='good';else if(k===r.pick)cls='bad'}return`<button class="opt ${cls}" data-act="mcq" data-u="${esc(u.id)}" data-q="${esc(q.id)}" data-k="${k}" ${done?'disabled':''}><span class="l">${LET[k]}</span><span>${esc(o)}</span></button>`}).join('');
+ const fb=done?(r.ok?`<div class="fb ok"><b>Correct!</b> ${esc(q.ex)}</div>`:`<div class="fb bad"><b>Not quite.</b> The correct answer is ${LET[q.c]}: ${esc(q.o[q.c])}.\n${esc(q.ex)}</div>`):'';
+ return`<div class="card q" id="m-${esc(q.id)}"><div class="row"><div class="qn">Question ${i+1}</div>${delBtn(u,'mcq',q.id)}</div><div class="qt">${esc(q.t)}</div><div class="opts">${opts}</div>${fb}</div>`}
+function frqHTML(u,q,i){const R=st.ws?.[u.id]?.frq?.[q.id]||{};
+ const parts=(q.parts||[]).map((p,j)=>{const r=R[p.id];const L='('+'abcdefgh'[j]+') ';const a=`data-u="${esc(u.id)}" data-q="${esc(q.id)}" data-p="${esc(p.id)}"`;let inp,fb='';
+  if(p.kind==='num'){inp=`<div class="ans"><input inputmode="decimal" id="in-${esc(q.id)}-${esc(p.id)}" ${a} value="${esc(r?.v??'')}" aria-label="Answer to part ${j+1}" ${r?'disabled':''}>${p.u?`<span class="mute">${esc(p.u)}</span>`:''}${r?'':`<button class="btn" data-act="num" ${a}>Check</button>`}</div>`;
+   if(r)fb=r.ok?`<div class="fb ok"><b>Correct!</b> ${esc(p.ex)}</div>`:`<div class="fb bad"><b>Not quite.</b> Correct answer: ${esc(p.a)} ${esc(p.u||'')}\n${esc(p.ex)}</div>`}
+  else{inp=`<textarea id="in-${esc(q.id)}-${esc(p.id)}" ${a} aria-label="Answer to part ${j+1}" ${r?'disabled':''} placeholder="Write your answer and working…">${esc(r?.v??'')}</textarea>${r?'':`<div class="ans"><button class="btn" data-act="txt" ${a}>Submit</button></div>`}`;
+   if(r){fb=`<div class="fb sol"><b>Model answer:</b> ${esc(p.ex)}</div>`;fb+=r.ok===undefined?`<div class="ans"><span class="small">Does your answer match?</span><button class="btn sm" data-act="self" data-v="1" ${a}>Yes, I got it</button><button class="btn sm ghost" data-act="self" data-v="0" ${a}>Not yet</button></div>`:`<div class="fb ${r.ok?'ok':'bad'}">${r.ok?'Marked as correct.':'Marked as not yet. Review the model answer above.'}</div>`}}
+  return`<div class="part"><div><b>${L}</b>${esc(p.t)}</div>${inp}${fb}</div>`}).join('');
+ return`<div class="card q"><div class="row"><div class="qn">Free response ${i+1}</div>${delBtn(u,'frq',q.id)}</div><div class="qt">${esc(q.t)}</div>${parts}</div>`}
+
+// ---------- teacher: content forms
+const trackChecks=(sel=[])=>`<div class="chk">${TRACKS.map(t=>`<label><input type="checkbox" name="tr" value="${t.id}" ${sel.includes(t.id)?'checked':''}>${t.name}</label>`).join('')}</div>`;
+function newUnitForm(){return`<form class="card edit" data-form="newunit" style="margin-bottom:16px"><h3>New unit</h3><div class="f2"><div><label>Title</label><input name="title" required placeholder="e.g. Energy and work"></div><div><label>Short description</label><input name="blurb" placeholder="What students will learn"></div></div><label>Courses that see it</label>${trackChecks()}<p><button class="btn coral">Create unit</button></p></form>`}
+function unitForm(u){return`<form class="card edit" data-form="unit" data-u="${esc(u.id)}" style="margin-bottom:16px"><h3>Edit unit</h3><div class="f2"><div><label>Title</label><input name="title" required value="${esc(tt(u))}"></div><div><label>Short description</label><input name="blurb" value="${esc(u.blurb)}"></div></div>
+ <label>Courses that see it</label>${trackChecks(u.tracks||[])}
+ <label>Lesson text <span class="mute small">(blank line between paragraphs; start a paragraph with “= ” for an equation box; **bold**)</span></label><textarea name="lesson" style="min-height:200px">${esc(u.lesson)}</textarea>
+ <label>Links <span class="mute small">(one per line: Title | https://…)</span></label><textarea name="links">${esc((u.links||[]).map(l=>l.title+' | '+l.url).join('\n'))}</textarea>
+ <p class="row"><button class="btn coral">Save unit</button><button type="button" class="btn warn" data-act="delunit" data-u="${esc(u.id)}">Delete this unit</button></p></form>`}
+function addForm(k,u){const a=`data-form="${k}" data-u="${esc(u.id)}"`;
+ if(k==='slides'||k==='videos')return`<form class="card edit" ${a} style="margin-bottom:16px"><h3>Add ${k==='slides'?'slides':'a video'}${route().v!=='unit'?' to '+esc(tt(u)):''}</h3><label>Title</label><input name="title" required>
+  <div class="f2"><div><label>Upload a file</label><input type="file" name="file" accept="${k==='slides'?'.pdf,.ppt,.pptx,.key,image/*':'video/mp4,video/webm'}"></div><div><label>…or paste a link</label><input name="url" type="url" placeholder="${k==='slides'?'Google Slides, OneDrive or Canva link':'YouTube or other video link'}"></div></div>
+  ${k==='slides'?'<p class="small mute">PowerPoint, PDF or images, up to 50 MB, or paste a Google Slides or OneDrive link.</p>':'<p class="small mute">Uploads up to 50 MB. Longer videos work best as a YouTube link, which plays right here.</p>'}<p><button class="btn coral">Add</button> <span class="small" data-status></span></p></form>`;
+ if(k==='mcq')return`<form class="card edit" ${a} style="margin-bottom:16px"><h3>Add a multiple-choice question</h3><label>Question</label><textarea name="t" required></textarea><label>Options <span class="mute small">(select the correct one)</span></label>
+  ${[0,1,2,3].map(i=>`<div class="optrow" style="margin-top:6px"><input type="radio" name="c" value="${i}" ${i?'':'checked'} aria-label="Option ${LET[i]} is correct"><input name="o${i}" ${i<2?'required':''} placeholder="Option ${LET[i]}${i>1?' (optional)':''}"></div>`).join('')}
+  <label>Explanation shown after answering</label><textarea name="ex" required></textarea><p><button class="btn coral">Add question</button></p></form>`;
+ return`<form class="card edit" ${a} style="margin-bottom:16px"><h3>Add a free-response question</h3><label>Question stem</label><textarea name="t" required></textarea><div data-parts>${partRow()}</div>
+  <p class="row"><button type="button" class="btn ghost sm" data-act="addpart">+ Add part</button><button class="btn coral">Add question</button></p></form>`}
+function partRow(){return`<div class="prow"><div class="f2"><div><label>Part</label><input name="pt" required placeholder="e.g. Calculate the acceleration"></div><div><label>Marked as</label><select name="pk"><option value="num">Number (auto-marked)</option><option value="text">Written (model answer, student self-checks)</option></select></div></div>
+ <div class="f2"><div><label>Correct number</label><input name="pa" inputmode="decimal" placeholder="e.g. 4.0"></div><div><label>Unit</label><input name="pu" placeholder="e.g. m/s²"></div></div><label>Worked solution / model answer</label><textarea name="pe" required></textarea></div>`}
+
+// ---------- teacher view
+async function loadRoster(){const{data,error}=await sb.from('profiles').select('id,email,full_name,role,track,doing,last_active,state');if(error){$('#app').innerHTML='<p class="note">Couldn’t load the class list. Reload to try again.</p>';return}roster=data.filter(p=>p.role!=='teacher').map(p=>({id:p.id,track:p.track,doing:p.doing,lastActive:p.last_active?Date.parse(p.last_active):0,ws:p.state?.ws||{},quizzes:p.state?.quizzes||[],role:p.role}));names=Object.fromEntries(data.map(p=>[p.id,{name:p.full_name||p.email,email:p.email}]));if(route().v==='teacher')drawTeacher()}
+function teacher(){drawTeacher();loadRoster()}
+function drawTeacher(){const now=Date.now(),live=roster.filter(r=>now-(r.lastActive||0)<LIVE),today=roster.filter(r=>now-(r.lastActive||0)<864e5);
+ const rows=[...roster].sort((a,b)=>(b.lastActive||0)-(a.lastActive||0)).map(r=>{const on=now-(r.lastActive||0)<LIVE,nm=names?.[r.id]?.name||'Someone';
+  const us=units.filter(u=>(u.tracks||[]).includes(r.track));let c=0,n=0;for(const u of us){const t=tally(r.ws,u);c+=t.c;n+=t.n}
+  const work=us.map(u=>{const t=tally(r.ws,u);const txt=(u.frq||[]).flatMap(q=>(q.parts||[]).filter(p=>p.kind==='text'&&r.ws?.[u.id]?.frq?.[q.id]?.[p.id]).map(p=>{const a=r.ws[u.id].frq[q.id][p.id];return`<div class="small" style="margin:6px 0"><b>${esc(p.t)}</b><br>${esc(a.v)} <span class="tag ${a.ok?'ok':''}">${a.ok?'self-marked right':a.ok===false?'self-marked not yet':'not checked'}</span></div>`}));
+   return`<div style="margin:8px 0"><div class="small">${esc(tt(u))}: ${t.c}/${t.n}</div><div class="bar ${t.p>=MASTER?'m':''}" style="max-width:220px"><i style="width:${Math.round(t.p*100)}%"></i></div>${txt.join('')}</div>`}).join('');
+  return`<tr><td><span class="dot ${on?'live':''}"></span>${esc(nm)}${r.id===me?' <span class="mute">(you)</span>':''}${names?.[r.id]?.email?`<div class="small mute">${esc(names[r.id].email)}</div>`:''}</td><td>${esc(trackName(r.track))}</td><td>${on?'<b>Working now</b>':esc(ago(r.lastActive))}${r.doing?`<div class="small mute">${esc(r.doing)}</div>`:''}</td><td>${n?Math.round(c/n*100)+'%':'–'}<div class="small mute">${c} of ${n} right</div></td><td>${(()=>{const z=(r.quizzes||[]).at(-1);return z?`<b>${grade(z.pct)}</b> ${z.pct}%<div class="small mute">${esc(ago(z.at))} · ${(r.quizzes||[]).length} taken</div>`:'–'})()}</td><td>${us.length?`<details><summary>View work</summary>${work}</details>`:''}</td></tr>`}).join('');
+ const miss=[];for(const u of units)for(const q of u.mcq||[]){let tr=0,wr=0;for(const r of roster){const a=r.ws?.[u.id]?.mcq?.[q.id];if(a){tr++;if(!a.ok)wr++}}if(tr)miss.push({u,q,tr,wr})}
+ miss.sort((a,b)=>b.wr/b.tr-a.wr/a.tr);
+ $('#app').innerHTML=`<h1>Who’s working</h1><p class="mute">Refreshes every 30 seconds. “Working now” means active in the last 5 minutes.</p>
+ <div class="stats"><div class="card stat"><b>${live.length}</b><span class="mute small">working now</span></div><div class="card stat"><b>${today.length}</b><span class="mute small">active today</span></div><div class="card stat"><b>${roster.length}</b><span class="mute small">students so far</span></div></div>
+ <div class="card">${roster.length?`<table class="stack"><thead><tr><th>Student</th><th>Course</th><th>Last active</th><th>Practice</th><th>Latest quiz</th><th>Work</th></tr></thead><tbody>${rows}</tbody></table>`:'<p class="mute">No students yet. Once you share the hub and a student signs in and picks a course, they appear here.</p>'}</div>
+ ${miss.length?`<h2 style="margin-top:28px">Most-missed multiple-choice questions</h2><div class="card"><table class="stack"><thead><tr><th>Question</th><th>Unit</th><th>Got it wrong</th></tr></thead><tbody>${miss.slice(0,6).map(m=>`<tr><td>${esc(m.q.t)}</td><td>${esc(m.u.title)}</td><td>${m.wr} of ${m.tr}</td></tr>`).join('')}</tbody></table></div>`:''}`}
+
+
+// ---------- quizzes
+const grade=p=>p>=90?'A':p>=80?'B':p>=70?'C':p>=60?'D':'F';
+const fmt=ms=>{const t=Math.ceil(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+function unitQuizHTML(u){const bank=u.quiz||[];
+ const list=editing?bank.map((q,i)=>`<div class="card q"><div class="row"><div class="qn">Bank question ${i+1}${q.topic?' · '+esc(q.topic):''}</div>${delBtn(u,'quiz',q.id)}</div><div class="qt">${esc(q.t)}</div><p class="small mute" style="margin:6px 0 0">Answer: ${q.kind==='num'?esc(q.a+' '+(q.u||'')):LET[q.c]+'. '+esc(q.o[q.c])}</p></div>`).join(''):'';
+ return(editing?quizForm(u):'')+(bank.length?`<div class="card"><h3>Unit quiz</h3><p class="mute">${bank.length} questions in the bank. A quiz is timed, gives no hints, and is marked at the end with a grade and advice on what to review.</p><button class="btn coral" data-act="unitquiz" data-u="${esc(u.id)}">Start a ${Math.min(10,bank.length)}-question quiz</button></div>`:'<div class="empty">No quiz questions for this unit yet.</div>')+(list?`<h3 style="margin-top:22px">Question bank (only you see this)</h3>${list}`:'')}
+function quizForm(u){return`<form class="card edit" data-form="quiz" data-u="${esc(u.id)}" style="margin-bottom:16px"><h3>Add a quiz question</h3><p class="small mute">Students never see bank questions until they take a quiz.</p><label>Question</label><textarea name="t" required></textarea>
+ <div class="f2"><div><label>Topic <span class="mute small">(used for feedback)</span></label><input name="topic" placeholder="e.g. Free fall"></div><div><label>Answer type</label><select name="kind"><option value="mc">Multiple choice</option><option value="num">Number</option></select></div></div>
+ <label>Options <span class="mute small">(for multiple choice; select the correct one)</span></label>${[0,1,2,3].map(i=>`<div class="optrow" style="margin-top:6px"><input type="radio" name="c" value="${i}" ${i?'':'checked'} aria-label="Option ${LET[i]} is correct"><input name="o${i}" placeholder="Option ${LET[i]}"></div>`).join('')}
+ <div class="f2"><div><label>Correct number <span class="mute small">(for number answers)</span></label><input name="a" inputmode="decimal"></div><div><label>Unit</label><input name="u"></div></div>
+ <label>Explanation shown in the results</label><textarea name="ex" required></textarea><p><button class="btn coral">Add to bank</button></p></form>`}
+function startQuiz(ids,n){const pool=units.filter(u=>ids.includes(u.id)).flatMap(u=>(u.quiz||[]).map(q=>({u,q})));
+ for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+ const qs=pool.slice(0,n);if(!qs.length){msg('No questions in those units yet.');return}
+ qr={qs,ans:{},start:Date.now(),limit:qs.length*90e3};qres=null;st.doing='Taking a quiz';save();if(location.hash!=='#quiz')location.hash='quiz';else render();scrollTo(0,0)}
+function quizPage(){if(qr)return examView();if(qres)return resultView();const list=myUnits().filter(u=>(u.quiz||[]).length);const hist=(st.quizzes||[]).slice().reverse();
+ $('#app').innerHTML=`<div class="res" style="margin-bottom:8px"><span class="ic">${ico(QIC,24)}</span><h1 style="margin:0">Quizzes</h1></div><p class="mute">A real test: timed, no hints, and marked at the end with a final grade and advice on how to improve.</p><p id="flash" class="small" role="status"></p>
+ ${list.length?`<form class="card" data-form="startquiz"><h3>Build your quiz</h3><label class="small"><b>Units</b></label><div class="chk" style="margin:6px 0 12px">${list.map(u=>`<label><input type="checkbox" name="qu" value="${esc(u.id)}" checked>${esc(tt(u))} <span class="mute small">(${u.quiz.length})</span></label>`).join('')}</div>
+ <label class="small"><b>Number of questions</b></label><select name="n" style="max-width:200px;display:block;margin:6px 0 12px">${[5,10,15,20,30].map(n=>`<option ${n===10?'selected':''}>${n}</option>`).join('')}</select>
+ <p class="small mute">You get 90 seconds per question. The clock keeps running if you switch pages.</p><button class="btn coral">Start quiz</button></form>`:'<div class="empty">No quizzes for your course yet.</div>'}
+ ${hist.length?`<h2 style="margin-top:28px">Your results</h2><div class="card"><table class="stack"><thead><tr><th>Date</th><th>Units</th><th>Grade</th><th>Score</th></tr></thead><tbody>${hist.map(h=>`<tr><td>${new Date(h.at).toLocaleDateString()}</td><td>${esc(h.units)}</td><td><b>${grade(h.pct)}</b></td><td>${h.c}/${h.n} (${h.pct}%)</td></tr>`).join('')}</tbody></table></div>`:''}`}
+function examView(){const left=Math.max(0,qr.limit-(Date.now()-qr.start));
+ $('#app').innerHTML=`<div class="card" style="position:sticky;top:70px;z-index:3;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><b>Quiz · ${qr.qs.length} questions</b><span>Answered <b id="qa">${Object.keys(qr.ans).length}</b> of ${qr.qs.length} · Time left <b id="qt">${fmt(left)}</b></span><button class="btn coral" data-act="qsubmit">Submit quiz</button></div>
+ ${qr.qs.map(({q},i)=>`<div class="card q" style="margin-top:16px"><div class="qn">Question ${i+1}</div><div class="qt">${esc(q.t)}</div>${q.kind==='num'?`<div class="ans"><input inputmode="decimal" data-qi="${i}" value="${esc(qr.ans[i]??'')}" aria-label="Answer ${i+1}">${q.u?`<span class="mute">${esc(q.u)}</span>`:''}</div>`:`<div class="opts">${(q.o||[]).map((o,k)=>`<button class="opt ${qr.ans[i]===k?'sel':''}" data-act="qpick" data-i="${i}" data-k="${k}"><span class="l">${LET[k]}</span><span>${esc(o)}</span></button>`).join('')}</div>`}</div>`).join('')}
+ <p style="margin-top:20px"><button class="btn coral" data-act="qsubmit">Submit quiz</button></p>`}
+function finishQuiz(){const used=Date.now()-qr.start,timeout=used>=qr.limit;
+ const res=qr.qs.map(({u,q},i)=>{const a=qr.ans[i];const blank=a===undefined||a==='';let ok=false;if(!blank){if(q.kind==='num'){const v=num(a),t=parseFloat(q.a);ok=isFinite(v)&&Math.abs(v-t)<=Math.max(Math.abs(t)*TOL,1e-9)}else ok=a===q.c}return{u,q,a,ok,blank}});
+ const c=res.filter(r=>r.ok).length,n=res.length,pct=Math.round(c/n*100),T={};
+ for(const r of res){const k=r.q.topic||r.u.title;(T[k]=T[k]||{k,c:0,n:0}).n++;if(r.ok)T[k].c++}
+ const rec={at:Date.now(),units:[...new Set(res.map(r=>r.u.title))].join(', '),c,n,pct,topics:Object.values(T),blank:res.filter(r=>r.blank).length,ms:Math.min(used,qr.limit)};
+ st.quizzes=[...(st.quizzes||[]),rec].slice(-20);st.doing=`Finished a quiz: ${pct}%`;save();qres={rec,res,timeout};qr=null;render();scrollTo(0,0)}
+function advice({rec,res,timeout}){const tips=[],rate=t=>t.c/t.n;
+ const weak=rec.topics.filter(t=>rate(t)<0.7).sort((a,b)=>rate(a)-rate(b)),strong=rec.topics.filter(t=>rate(t)>=0.85);
+ if(strong.length)tips.push(`<b>Strengths:</b> ${strong.map(t=>esc(t.k)).join(', ')}. Keep these fresh with a quick review before your exam.`);
+ for(const t of weak){const u=res.find(r=>(r.q.topic||r.u.title)===t.k).u;tips.push(`<b>Review ${esc(t.k)}</b> (${t.c} of ${t.n}). Re-read the <a href="#unit-${esc(u.id)}">${esc(tt(u))}</a> lesson and slides, then redo its practice questions until you can explain why each answer is right.`)}
+ if(rec.blank)tips.push(`<b>You left ${rec.blank} blank.</b> ${timeout?'Time ran out. ':''}A wrong answer costs nothing extra, so always put something down. Skip hard questions and come back to them.`);
+ if(timeout)tips.push('<b>Pace yourself:</b> aim for about a minute per question on a first pass, then use the spare time to check.');
+ const nw=res.filter(r=>!r.ok&&!r.blank&&r.q.kind==='num').length,mw=res.filter(r=>!r.ok&&!r.blank&&r.q.kind!=='num').length;
+ if(nw)tips.push(`<b>Calculations:</b> ${nw} number answer${nw>1?'s were':' was'} off. Write the equation before substituting, keep units on every line, and ask whether the size of your answer makes sense.`);
+ if(mw>=2)tips.push('<b>Multiple choice:</b> rule out options first, and watch for choices that are true statements but don’t answer the question asked.');
+ if(!weak.length&&!rec.blank)tips.push('<b>Next step:</b> take a longer quiz that mixes more units to stretch yourself.');
+ return tips}
+function resultView(){const{rec,res}=qres,g=grade(rec.pct);
+ const head=rec.pct>=90?'Excellent work.':rec.pct>=80?'Strong result.':rec.pct>=70?'Solid, with room to grow.':rec.pct>=60?'You’re getting there.':'Let’s build this up.';
+ $('#app').innerHTML=`<div class="card" style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center"><div style="width:110px;height:110px;border-radius:24px;display:grid;place-items:center;background:${rec.pct>=70?'var(--okbg)':'var(--badbg)'};color:${rec.pct>=70?'var(--ok)':'var(--bad)'};font:700 60px Outfit,sans-serif">${g}</div>
+ <div><h1 style="margin:0 0 6px">${head}</h1><p style="margin:0">You scored <b>${rec.c} of ${rec.n}</b> (${rec.pct}%) in ${fmt(rec.ms)}.</p></div></div>
+ <h2 style="margin-top:26px">By topic</h2><div class="card">${rec.topics.map(t=>`<div style="margin:8px 0"><div class="row small"><span>${esc(t.k)}</span><span>${t.c}/${t.n}</span></div><div class="bar ${t.c/t.n>=0.7?'m':''}"><i style="width:${Math.round(t.c/t.n*100)}%"></i></div></div>`).join('')}</div>
+ <h2 style="margin-top:26px">How to improve</h2><div class="card"><ul style="margin:0;padding-left:20px">${advice(qres).map(t=>`<li style="margin:8px 0">${t}</li>`).join('')}</ul></div>
+ <h2 style="margin-top:26px">Corrections</h2>${res.map(({q,a,ok,blank},i)=>`<div class="card q"><div class="qn">Question ${i+1} · ${ok?'Correct':blank?'Not answered':'Incorrect'}</div><div class="qt">${esc(q.t)}</div>
+ <div class="fb ${ok?'ok':'bad'}">${blank?'':`Your answer: ${q.kind==='num'?esc(a+' '+(q.u||'')):LET[a]+'. '+esc(q.o[a])}\n`}${ok?'':`Correct answer: ${q.kind==='num'?esc(q.a+' '+(q.u||'')):LET[q.c]+'. '+esc(q.o[q.c])}\n`}${esc(q.ex)}</div></div>`).join('')}
+ <p><button class="btn" data-act="qdone">Back to quizzes</button></p>`}
+setInterval(()=>{if(!qr)return;const left=qr.limit-(Date.now()-qr.start);const t=$('#qt');if(t)t.textContent=fmt(Math.max(0,left));if(left<=0){location.hash='quiz';finishQuiz()}},1000);
+document.addEventListener('input',e=>{const i=e.target.dataset?.qi;if(qr&&i!==undefined){qr.ans[i]=e.target.value.trim();if(!qr.ans[i])delete qr.ans[i];const a=$('#qa');if(a)a.textContent=Object.keys(qr.ans).length}});
+
+// ---------- events
+const U=id=>units.find(u=>u.id===id);
+const rec=(uid)=>{st.ws[uid]=st.ws[uid]||{};return st.ws[uid]};
+function rerender(){const y=scrollY;render();scrollTo(0,y)}
+document.addEventListener('click',async e=>{
+ if(e.target.id==='tgl'){editing=!editing;return rerender()}
+ const b=e.target.closest('[data-act]');if(!b)return;const d=b.dataset,u=U(d.u);
+ if(d.act==='track'){st.track=d.t||null;st.doing='Chose a course';save();location.hash='home';return render()}
+ if(d.act==='tab'){tab=d.tab;return rerender()}
+ if(d.act==='mcq'){const w=rec(u.id);w.mcq=w.mcq||{};if(w.mcq[d.q])return;const q=u.mcq.find(x=>x.id===d.q);w.mcq[d.q]={pick:+d.k,ok:+d.k===q.c,at:Date.now()};save();return rerender()}
+ if(d.act==='num'||d.act==='txt'){const el=document.getElementById(`in-${d.q}-${d.p}`);const raw=el.value.trim();if(!raw){msg('Write an answer first.');return}
+  const p=u.frq.find(x=>x.id===d.q).parts.find(x=>x.id===d.p);const w=rec(u.id);w.frq=w.frq||{};w.frq[d.q]=w.frq[d.q]||{};
+  if(d.act==='num'){const v=num(raw);if(!isFinite(v)){msg('Type a number, like 4.0 or 2.5e6 (or 2.5 x 10^6)');return}const a=parseFloat(p.a);w.frq[d.q][d.p]={v:raw,ok:Math.abs(v-a)<=Math.max(Math.abs(a)*TOL,1e-9),at:Date.now()}}
+  else w.frq[d.q][d.p]={v:raw.slice(0,4000),at:Date.now()};save();return rerender()}
+ if(d.act==='self'){const r=st.ws[u.id].frq[d.q][d.p];r.ok=d.v==='1';save();return rerender()}
+ if(d.act==='reset'){const w=rec(u.id);delete w[d.k];save();return rerender()}
+ if(d.act==='unitquiz')return startQuiz([u.id],10);
+ if(d.act==='qpick'){qr.ans[d.i]=+d.k;b.parentElement.querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel',o===b));$('#qa').textContent=Object.keys(qr.ans).length;return}
+ if(d.act==='qsubmit'){const left=qr.qs.length-Object.keys(qr.ans).length;if(left&&!b.dataset.armed){b.dataset.armed=1;b.textContent=`${left} unanswered. Submit anyway?`;return}return finishQuiz()}
+ if(d.act==='qdone'){qres=null;return render()}
+ if(d.act==='addpart'){b.closest('form').querySelector('[data-parts]').insertAdjacentHTML('beforeend',partRow());return}
+ if(d.act==='del'||d.act==='delunit'){if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Click again to delete';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=d.act==='del'?'Delete':'Delete this unit'}},4000);return}
+  if(d.act==='delunit'){try{const{error}=await sb.from('units').delete().eq('id',u.id);if(error)throw error;units=units.filter(x=>x.id!==u.id);location.hash='home';rerender()}catch(x){msg('Couldn’t delete. Try again.')}return}
+  const nu=clone(u);nu[d.k]=(nu[d.k]||[]).filter(x=>x.id!==d.id);await putUnit(nu)}});
+document.addEventListener('submit',async e=>{const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();const k=f.dataset.form,fd=new FormData(f),g=n=>String(fd.get(n)||'').trim();const btn=f.querySelector('button:not([type=button])');btn.disabled=true;
+ try{
+ if(k==='newunit'){const id='u'+uid();const order=Math.max(0,...units.map(ord))+1;if(await putUnit({id,title:g('title'),blurb:g('blurb'),tracks:fd.getAll('tr'),order,lesson:'',links:[],slides:[],videos:[],mcq:[],frq:[]})){tab='lesson';location.hash='unit-'+id}return}
+ if(k==='startquiz'){startQuiz(fd.getAll('qu'),+fd.get('n')||10);return}
+ const u=clone(U(f.dataset.u));
+ if(k==='unit'){if(u.titles?.[st.track])u.titles[st.track]=g('title');else u.title=g('title');Object.assign(u,{blurb:g('blurb'),tracks:fd.getAll('tr'),lesson:String(fd.get('lesson')||''),links:g('links').split('\n').map(l=>{const i=l.lastIndexOf('|');return i<0?{title:l.trim(),url:l.trim()}:{title:l.slice(0,i).trim(),url:l.slice(i+1).trim()}}).filter(l=>safeUrl(l.url))});if(await putUnit(u))msg('Unit saved.');return}
+ if(k==='slides'||k==='videos'){const file=fd.get('file');let it={id:uid(),title:g('title')};const s=f.querySelector('[data-status]');
+  if(file&&file.size){s.textContent='Uploading…';const path=f.dataset.u+'/'+uid()+'-'+file.name.replace(/[^\w.-]+/g,'_');const up=await sb.storage.from('media').upload(path,file,{contentType:file.type||undefined});if(up.error){s.textContent='Upload failed: '+up.error.message;return}it.url=sb.storage.from('media').getPublicUrl(path).data.publicUrl;it.path=path;it.type=file.type}
+  else{it.url=safeUrl(g('url'));if(!it.url){s.textContent='Upload a file or paste a link starting with https://';return}}
+  u[k]=[...(u[k]||[]),it];await putUnit(u);return}
+ if(k==='mcq'){const o0=[0,1,2,3].map(i=>g('o'+i)),ci=+fd.get('c')||0;if(!o0[ci]){msg('The option marked correct is empty.');return}const o=o0.filter(Boolean),c=o0.slice(0,ci).filter(Boolean).length;u.mcq=[...(u.mcq||[]),{id:uid(),t:g('t'),o,c,ex:g('ex')}];await putUnit(u);return}
+ if(k==='quiz'){const kind=g('kind');const it={id:uid(),t:g('t'),topic:g('topic'),kind,ex:g('ex')};if(kind==='num'){if(!isFinite(parseFloat(g('a')))){msg('Enter the correct number.');return}it.a=g('a');it.u=g('u')}else{const o=[0,1,2,3].map(i=>g('o'+i));const c=+fd.get('c')||0;if(!o[c]||o.filter(Boolean).length<2){msg('Fill in at least two options, including the one marked correct.');return}it.o=o.filter(Boolean);it.c=o.slice(0,c).filter(Boolean).length}u.quiz=[...(u.quiz||[]),it];await putUnit(u);return}
+ if(k==='frq'){const parts=[...f.querySelectorAll('.prow')].map(r=>{const q=n=>r.querySelector(`[name=${n}]`).value.trim();return{id:uid(),t:q('pt'),kind:q('pk'),a:q('pa'),u:q('pu'),ex:q('pe')}});
+  const bad=parts.find(p=>p.kind==='num'&&!isFinite(parseFloat(p.a)));if(bad){msg('Each number part needs a correct number.');return}u.frq=[...(u.frq||[]),{id:uid(),t:g('t'),parts}];await putUnit(u);return}
+ }catch(x){msg('Something went wrong saving that. Try again.')}finally{if(btn.isConnected)btn.disabled=false}});
+document.addEventListener('focusout',()=>{setTimeout(()=>{if(pending&&!document.activeElement?.matches('input,textarea,select'))rerender()},50)});
+window.addEventListener('hashchange',()=>{tab='lesson';render();scrollTo(0,0)});
+setInterval(()=>{if(route().v==='teacher'&&isT)loadRoster()},30e3);
+setInterval(()=>{if(saveOK&&document.visibilityState==='visible'&&st?.track)save()},120e3);
+
+// ---------- start: Supabase sign-in
+const C=window.HUB_CONFIG||{};
+const recovering=/type=recovery/.test(location.hash);
+let booted=false;
+function authView(mode,note=''){booted=false;$('#nav').innerHTML='';$('#edt').innerHTML='';$('#who').textContent='';
+ $('#hero').innerHTML=`<section class="band"><div class="hero"><div><h1>Physics Hub</h1><p>Lessons, videos, practice with instant marking, and graded quizzes for General, AP and IB Physics.</p></div><div class="pic">${heroPic()}</div></div></section>`;
+ const f={in:['Log in','Use the email and password you signed up with.'],up:['Create your account','Sign up with your email and choose a password (at least 8 characters).'],reset:['Reset your password','We’ll email you a link to set a new password.'],newpw:['Choose a new password','Type your new password twice.']}[mode];
+ $('#app').innerHTML=`<div class="authwrap"><div class="card authcard"><h2>${f[0]}</h2><p class="mute">${f[1]}</p>${note?`<p class="note">${esc(note)}</p>`:''}<p id="aerr" class="small" role="alert" style="color:var(--bad);margin:0"></p>
+ <form data-auth="${mode}">
+ ${mode==='up'?'<label for="a-name">Full name</label><input id="a-name" name="name" autocomplete="name" required>':''}
+ ${mode!=='newpw'?'<label for="a-email">Email</label><input id="a-email" name="email" type="email" autocomplete="email" required>':''}
+ ${mode!=='reset'?`<label for="a-pw">Password</label><input id="a-pw" name="pw" type="password" minlength="8" autocomplete="${mode==='in'?'current-password':'new-password'}" required>`:''}
+ ${mode==='up'||mode==='newpw'?'<label for="a-pw2">Confirm password</label><input id="a-pw2" name="pw2" type="password" minlength="8" autocomplete="new-password" required>':''}
+ <p style="margin-top:18px"><button class="btn coral" style="width:100%;justify-content:center">${{in:'Log in',up:'Create account',reset:'Send reset link',newpw:'Save new password'}[mode]}</button></p></form>
+ <p class="small">${mode==='in'?'New here? <a href="#" data-am="up">Create an account</a> · <a href="#" data-am="reset">Forgot password?</a>':mode==='newpw'?'':'<a href="#" data-am="in">Back to log in</a>'}</p></div></div>`}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-am]');if(a){e.preventDefault();authView(a.dataset.am)}
+ if(e.target.id==='signout'){sb.auth.signOut().then(()=>{location.hash='';location.reload()})}});
+document.addEventListener('submit',async e=>{const f=e.target.closest('form[data-auth]');if(!f)return;e.preventDefault();
+ const m=f.dataset.auth,fd=new FormData(f),g=n=>String(fd.get(n)||'').trim(),err=t=>{$('#aerr').textContent=t},b=f.querySelector('button');b.disabled=true;
+ const back=location.origin+location.pathname;
+ try{
+ if((m==='up'||m==='newpw')&&fd.get('pw')!==fd.get('pw2'))return err('The two passwords don’t match.');
+ if(m==='in'){const{error}=await sb.auth.signInWithPassword({email:g('email'),password:fd.get('pw')});if(error)return err(/invalid login/i.test(error.message)?'That email and password don’t match. Try again, or reset your password.':/confirm/i.test(error.message)?'Please confirm your email first: click the link we sent you.':error.message);return boot()}
+ if(m==='up'){const{data,error}=await sb.auth.signUp({email:g('email'),password:fd.get('pw'),options:{data:{full_name:g('name')},emailRedirectTo:back}});if(error)return err(error.message);if(!data.session)return authView('in','Almost there: check your email and click the link to confirm your account, then log in.');return boot()}
+ if(m==='reset'){const{error}=await sb.auth.resetPasswordForEmail(g('email'),{redirectTo:back});if(error)return err(error.message);return authView('in','If that email has an account, a reset link is on its way.')}
+ if(m==='newpw'){const{error}=await sb.auth.updateUser({password:fd.get('pw')});if(error)return err(error.message);history.replaceState(null,'',back);location.hash='home';return boot(true)}
+ }catch(x){err('Something went wrong. Check your connection and try again.')}finally{if(b.isConnected)b.disabled=false}});
+async function boot(force){const{data:{session}}=await sb.auth.getSession();if(!session)return authView('in');if(booted&&!force)return;booted=true;
+ me=session.user.id;
+ let{data:p,error}=await sb.from('profiles').select('*').eq('id',me).maybeSingle();
+ if(!error&&!p){await new Promise(r=>setTimeout(r,1000));({data:p,error}=await sb.from('profiles').select('*').eq('id',me).maybeSingle())}
+ if(error||!p){$('#app').innerHTML='<p class="note">Couldn’t load your account. Reload the page to try again.</p>';booted=false;return}
+ prof=p;myName=prof.full_name||'';isT=prof.role==='teacher';
+ $('#who').innerHTML=`<span>${esc(myName||session.user.email)}</span> <button class="toggle" id="signout" style="border-color:var(--line);color:var(--mute)">Log out</button>`;
+ const S=prof.state||{};st={...blank(),track:prof.track||null,doing:prof.doing||'',started:S.started||Date.now(),ws:S.ws||{},quizzes:S.quizzes||[]};saveOK=true;
+ const{data:us,error:ue}=await sb.from('units').select('id,data');units=(us||[]).map(r=>({id:r.id,...r.data}));uReady=true;
+ if(/access_token|type=/.test(location.hash))history.replaceState(null,'',location.pathname);
+ render();if(ue)msg('Couldn’t load units. Reload to try again.')}
+if(!C.url||!C.key||!window.supabase){$('#app').innerHTML='<p class="note">This site isn’t connected to its database yet. Put the Supabase project URL and anon key in config.js.</p>'}
+else{sb=supabase.createClient(C.url,C.key);
+ sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')setTimeout(()=>authView('newpw'),0);if(ev==='SIGNED_OUT')setTimeout(()=>authView('in'),0)});
+ if(recovering)setTimeout(()=>authView('newpw'),0);else boot()}
+}
+</script>
+</body>
+</html>
