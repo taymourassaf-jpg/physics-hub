@@ -193,7 +193,7 @@ function home(){const list=myUnits();let c=0,n=0,mast=0;for(const u of list){con
  const chips=`<div class="courses">${isT?`<div class="cg"><span>Teacher</span><button class="chip ${st.track?'':'on'}" data-act="track" data-t="">All courses</button></div>`:''}${G.map(([g,ids])=>`<div class="cg"><span>${g}</span>${ids.map(id=>`<button class="chip ${st.track===id?'on':''}" data-act="track" data-t="${id}">${esc(trackName(id).replace('AP Physics ','AP ').replace('IB Physics ','IB '))}</button>`).join('')}</div>`).join('')}</div>`;
  $('#app').innerHTML=`${chips}${tiles}
  <div class="row"><h2>Your units</h2></div>${editing?newUnitForm():''}
- ${list.length?`<div class="grid">${cards}</div>`:`<div class="empty">${isT?'No units yet. Turn on “Add or edit content” to create one.':'Your teacher hasn’t added units for this course yet. Check back soon.'}</div>`}
+ ${list.length?`<div class="grid">${cards}</div>`:`<div class="empty">${isT?(units.length?'No units for this course yet. Turn on “Add or edit content” to create one.':'The database has no units yet. In Supabase, open SQL Editor and run supabase/seed.sql from the GitHub repo, then reload. Or turn on “Add or edit content” to create one.'):'Your teacher hasn’t added units for this course yet. Check back soon.'}</div>`}
  <p class="foot">Lessons and questions written for this hub. Reading links go to OpenStax (CC BY 4.0 / CC BY-NC-SA 4.0) and PhET Interactive Simulations, University of Colorado Boulder.</p>`}
 
 // ---------- unit page with tabs
