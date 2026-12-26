@@ -36,7 +36,7 @@ a{color:var(--co)}
 .ring b{font:700 34px Outfit,sans-serif}
 main{max-width:1180px;margin:0 auto;padding:clamp(22px,4vw,44px) max(4vw,16px) 80px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}.grid.wide{grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr))}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin:0 0 34px}
 .courses{display:flex;flex-wrap:wrap;gap:10px 22px;margin:0 0 26px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:16px}.cg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.cg>span{font:600 13px Inter,sans-serif;color:var(--mute);margin-right:4px}
 .chip{font:600 14px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:20px;padding:7px 14px;min-height:38px;cursor:pointer}.chip:hover{border-color:var(--co)}.chip.on{background:var(--co);border-color:var(--co);color:#fff}
@@ -214,7 +214,7 @@ function sectionPage(k){const s=SECT.find(x=>x.id===k),list=myUnits();
  $('#app').innerHTML=`<div class="res" style="margin-bottom:8px"><span class="ic">${ico(s.ic,24)}</span><h1 style="margin:0">${s.name}</h1></div><p class="mute">${s.sub}, grouped by unit.</p><p id="flash" class="small" role="status"></p>
  ${list.length?list.map(u=>`<section style="margin-top:26px"><div class="row"><h2 style="margin:0">${esc(tt(u))}</h2><a class="small" href="#unit-${esc(u.id)}">Open unit</a></div><div style="margin-top:12px">${sectionHTML(k,u,true)}</div></section>`).join(''):'<div class="empty">No units for your course yet.</div>'}`}
 function sectionHTML(k,u,compact){const items=u[k]||[];let out='';
- if(k==='slides'||k==='videos')out=items.length?`<div class="grid">${items.map(it=>mediaHTML(k,u,it)).join('')}</div>`:(compact&&!editing?'<p class="mute small">Nothing here yet.</p>':'<div class="empty">Nothing here yet.</div>');
+ if(k==='slides'||k==='videos')out=items.length?`<div class="grid${k==='slides'?' wide':''}">${items.map(it=>mediaHTML(k,u,it)).join('')}</div>`:(compact&&!editing?'<p class="mute small">Nothing here yet.</p>':'<div class="empty">Nothing here yet.</div>');
  if(k==='mcq')out=items.length?items.map((q,i)=>mcqHTML(u,q,i)).join(''):'<div class="empty">No multiple-choice questions yet.</div>';
  if(k==='frq')out=items.length?items.map((q,i)=>frqHTML(u,q,i)).join(''):'<div class="empty">No free-response questions yet.</div>';
  if(!compact&&(k==='mcq'||k==='frq')&&items.length)out+=`<p><button class="btn ghost sm" data-act="reset" data-u="${esc(u.id)}" data-k="${k}">Clear my ${k==='mcq'?'multiple-choice':'free-response'} answers and retry</button></p>`;
