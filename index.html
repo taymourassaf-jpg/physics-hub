@@ -99,6 +99,22 @@ details summary{cursor:pointer;color:var(--co);font-weight:500;min-height:32px}
 .hp .tw{animation:hpTw 2.6s ease-in-out infinite}.hp .orb{animation:hpSpin 9s linear infinite}.hp .orb2{animation:none}.hp .pend{transform-box:view-box;transform-origin:0 0;animation:hpPend 2.4s ease-in-out infinite alternate}.hp .spin{animation:hpSpin 2.2s linear infinite}.hp .s2{animation-duration:2.8s}.hp .s3{animation-duration:3.4s;animation-direction:reverse}.hp .wave{animation:hpWave 2s linear infinite}.hp .fl{animation:hpFl 4s ease-in-out infinite alternate}.hp .f2{animation-delay:-1.3s}.hp .f3{animation-delay:-2.6s}
 @keyframes hpTw{50%{opacity:.25}}@keyframes hpSpin{to{transform:rotate(360deg)}}@keyframes hpPend{from{transform:rotate(-21deg)}to{transform:rotate(21deg)}}@keyframes hpWave{to{transform:translateX(80px)}}@keyframes hpFl{to{transform:translateY(-6px)}}
 @media(prefers-reduced-motion:reduce){.hp *{animation:none!important}}
+.path{margin:14px 0 4px}.path .pp{font:700 26px Outfit,sans-serif;color:var(--co)}.path .bar{margin:8px 0 12px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.steps button{width:100%;display:flex;gap:10px;align-items:center;text-align:start;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:10px 12px;cursor:pointer;color:inherit;font:inherit}
+.steps button.cur{border-color:var(--co);box-shadow:0 0 0 2px var(--co2)}
+.steps .sn{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--co2);color:var(--co)}
+.steps span>span{display:block}.steps .done .sn{background:var(--okbg);color:var(--ok)}.steps .locked button{opacity:.6}.steps .locked .sn{background:light-dark(#eceef4,#2a2f45);color:var(--mute)}.steps .now .sn{background:var(--co);color:#fff}
+.lockd{text-align:center;color:var(--mute)}.lockd svg{color:var(--mute)}
+.deck{max-width:860px}.deck .stage{margin:12px 0;border-radius:14px;overflow:hidden;background:#1b2a6b;aspect-ratio:16/9}.deck .stage img{width:100%;height:100%;object-fit:contain;display:block}
+.deckbar{gap:10px}.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.dt{width:14px;height:14px;border-radius:50%;border:2px solid var(--co);background:transparent;padding:0;cursor:pointer}.dt.seen{background:var(--co2)}.dt.cur{background:var(--co)}.okt{color:var(--ok);font-weight:600}
+.vwrap{position:relative;aspect-ratio:16/9;margin-top:10px;border-radius:12px;overflow:hidden;background:#000}.vwrap>*,.vwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.score{width:104px;height:104px;border-radius:24px;display:grid;place-items:center;font:700 34px Outfit,sans-serif}.score.ok{background:var(--okbg);color:var(--ok)}.score.bad{background:var(--badbg);color:var(--bad)}
+.fbl{margin:0;padding-left:20px}.fbl li{margin:10px 0;line-height:1.55}.fbl .btn{margin:4px 4px 0 0}
+.ministeps{display:flex;gap:6px;flex-wrap:wrap}.ms{font-size:12px;padding:3px 8px;border-radius:999px;background:light-dark(#eef1f8,#262b40);color:var(--mute);display:inline-flex;gap:4px;align-items:center}.ms.done{background:var(--okbg);color:var(--ok)}.ms.now{background:var(--co2);color:var(--co)}
+.prow2{display:flex;gap:12px;align-items:center;margin:10px 0}.prow2 .sn{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--co2);color:var(--co)}.prow2.done .sn{background:var(--okbg);color:var(--ok)}.prow2.locked .sn{background:light-dark(#eceef4,#2a2f45);color:var(--mute)}
+.note2{background:var(--co2);border-color:transparent}
+@media(max-width:600px){.steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.steps button{flex-direction:column;text-align:center;padding:8px 4px;gap:4px}.steps .small{display:none}.deckbar .btn{padding-inline:12px}}
 @media(prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}}
 @media(max-width:760px){.hero{grid-template-columns:1fr}}
 @media(max-width:700px){.top{justify-content:space-between;padding-block:8px}.top .who{display:flex;align-items:center;gap:8px;font-size:14px;margin-inline-start:auto}.top .who #who{display:flex;align-items:center;gap:8px}.top .who #who>span{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}nav.nav{order:3;flex:1 0 100%;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-inline:-4px}nav.nav::-webkit-scrollbar{display:none}nav.nav a{white-space:nowrap;padding:7px 11px;font-size:14px}}
@@ -137,7 +153,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=u=>{u=String(u||'').trim();if(/^slides\/[\w-]+\.(pptx|pdf)$/.test(u))return new URL(u,location.href).href;return/^https:\/\//i.test(u)?u:''};
 const DECKS=["ap-u3", "ap-u4", "ap-u5", "ap-u6", "ap-u7", "ap-u8", "ap2-u10", "ap2-u11", "ap2-u12", "ap2-u13", "ap2-u14", "ap2-u15", "ap2-u9", "ce-u10", "ce-u13", "ce-u8", "ce-u9", "cm-u1", "forces", "ib-a5", "ib-b1", "ib-b2", "ib-b3", "ib-c2", "ib-c3", "ib-c4", "ib-c5", "ib-d1", "ib-d3", "ib-e1", "ib-e2", "ib-e3", "ib-e4", "ib-e5", "kinematics"];
-function addDecks(){for(const u of units){if(!DECKS.includes(u.id))continue;u.slides=(u.slides||[]).filter(x=>x.id!=='deck');u.slides.unshift({id:'deck',title:(u.title||'Unit')+': lesson slides',url:'slides/'+u.id+'.pptx',pdf:'slides/'+u.id+'.pdf',builtin:true})}}
+function addDecks(){for(const u of units){if(!DECKS.includes(u.id))continue;u.slides=(u.slides||[]).filter(x=>x.id!=='deck');u.slides.unshift({id:'deck',title:(u.title||'Unit')+': lesson slides',url:'slides/'+u.id+'.pptx',pdf:'slides/'+u.id+'.pdf',pages:8,builtin:true})}}
 const ico=(p,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const num=r=>parseFloat(String(r).replace(/,/g,'').replace(/\s*[x×*]\s*10\s*\^\s*/i,'e').replace(/\s+/g,''));
@@ -150,16 +166,127 @@ function ago(t){if(!t)return'never';const m=Math.round((Date.now()-t)/6e4);if(m<
 function tally(ws,u){const w=ws?.[u.id]||{};let n=0,c=0;for(const q of u.mcq||[]){n++;if(w.mcq?.[q.id]?.ok)c++}for(const q of u.frq||[])for(const p of q.parts||[]){n++;if(w.frq?.[q.id]?.[p.id]?.ok)c++}return{c,n,p:n?c/n:0}}
 const tt=u=>u.titles?.[st?.track]||u.title;const ord=u=>u.orders?.[st?.track]??u.order??0;
 const myUnits=()=>units.slice().sort((a,b)=>ord(a)-ord(b)).filter(u=>isT&&editing||!st?.track||(u.tracks||[]).includes(st.track)||(isT&&!(u.tracks||[]).length));
+// ---------- learning path: slides -> video -> practice, with progress
+const W8={slides:40,video:20,practice:40};
+const deckOf=u=>(u.slides||[]).find(x=>x.id==='deck'&&x.pages);
+const P=id=>{st.prog=st.prog||{};return st.prog[id]=st.prog[id]||{}};
+const pv=(s,id)=>s?.prog?.[id]||{};
+const mainVid=u=>(u.videos||[]).find(v=>safeUrl(v.url));
+const LOCK='<path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="5" y="11" width="14" height="10" rx="2"/>';
+function steps(u,s=st){const g=pv(s,u.id),out=[];const d=deckOf(u);
+ if(d){const n=d.pages,seen=(g.seen||[]).filter(i=>i<n).length;out.push({k:'slides',name:'Slides',frac:seen/n,done:seen>=n,detail:`${seen} of ${n} slides viewed`})}
+ else if((u.slides||[]).length){const done=!!g.slidesOpened;out.push({k:'slides',name:'Slides',frac:done?1:0,done,detail:done?'Opened':'Not opened yet'})}
+ if(mainVid(u)){const f=Math.min(1,g.vid||0),done=!!g.video;out.push({k:'video',name:'Video',frac:done?1:f,done,detail:done?'Watched':f>0.01?`${Math.round(f*100)}% watched`:'Not started'})}
+ if((u.mcq||[]).length+(u.frq||[]).length){const sb2=g.sub;out.push({k:'practice',name:'Practice',frac:sb2?1:0,done:!!sb2,detail:sb2?`Submitted · scored ${sb2.pct}%`:'Not submitted yet'})}
+ let open=true;for(const x of out){x.locked=!open;x.state=x.done?'done':x.locked?'locked':'now';if(!x.done)open=false}
+ return out}
+function upct(u,s=st){const S=steps(u,s);if(!S.length)return 0;const tot=S.reduce((a,x)=>a+W8[x.k],0);return Math.round(S.reduce((a,x)=>a+W8[x.k]*x.frac,0)/tot*100)}
+const udone=(u,s=st)=>{const S=steps(u,s);return S.length>0&&S.every(x=>x.done)};
+const stepOf=(u,k)=>steps(u).find(x=>x.k===k);
+const canOpen=(u,k)=>isT||!stepOf(u,k)?.locked;
+function nextStep(u){const S=steps(u);return S.find(x=>!x.done)}
+function touched(u){const g=P(u.id);if(udone(u)&&!g.done){g.done=Date.now();st.doing='Completed '+tt(u)}}
+function headHTML(u){const S=steps(u),p=upct(u),done=udone(u);
+ const T=[...S.map((x,i)=>[x.k,`${i+1}. ${x.name}`,x]),['lesson','Lesson notes'],['quiz','Quiz']];
+ return`${S.length?`<div class="card path"><div class="row"><div><b>Your progress</b> ${done?'<span class="tag ok">Module completed</span>':''}</div><b class="pp">${p}%</b></div><div class="bar ${done?'m':''}"><i style="width:${p}%"></i></div>
+ <ol class="steps">${S.map((x,i)=>`<li class="${x.state}"><button data-act="tab" data-tab="${x.k}" class="${tab===x.k?'cur':''}"><span class="sn">${x.done?'✓':x.locked?ico(LOCK,15):i+1}</span><span><b>${x.name}</b><span class="small">${x.done?'Completed':x.locked?'Locked':'In progress'} · ${esc(x.detail)}</span></span></button></li>`).join('')}</ol></div>`:''}
+ <div class="tabs" role="tablist">${T.map(([k,l,x])=>`<button role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}" data-act="tab" data-tab="${k}">${x&&x.locked&&!isT?ico(LOCK,14)+' ':''}${l}${x&&x.done?' ✓':''}</button>`).join('')}</div>`}
+function refreshHead(u){const h=$('#uhead');if(h)h.innerHTML=headHTML(u)}
+function lockedHTML(u,k){const S=steps(u),i=S.findIndex(x=>x.k===k),prev=S.slice(0,i).find(x=>!x.done);
+ return`<div class="empty lockd">${ico(LOCK,30)}<h3 style="margin:10px 0 4px">${esc(stepOf(u,k).name)} is locked</h3><p class="mute" style="margin:0 0 14px">${prev?`Finish <b>${esc(prev.name.toLowerCase())}</b> first (${esc(prev.detail.toLowerCase())}).`:'Finish the step before this one first.'}</p>${prev?`<button class="btn" data-act="tab" data-tab="${prev.k}">Go to ${esc(prev.name.toLowerCase())}</button>`:''}</div>`}
+
+// slides step: page-by-page viewer that records each slide seen
+let sIdx={};
+function deckCur(u,d){const g=pv(st,u.id),seen=g.seen||[];if(sIdx[u.id]==null){let f=0;while(f<d.pages-1&&seen.includes(f))f++;sIdx[u.id]=seen.length>=d.pages?0:f}return Math.max(0,Math.min(sIdx[u.id],d.pages-1))}
+function seeSlide(u,i){if(isT&&!st.track)return false;const g=P(u.id);g.seen=g.seen||[];if(g.seen.includes(i))return false;g.seen.push(i);st.doing='Slides: '+tt(u);touched(u);save();return true}
+function slidesStep(u){const d=deckOf(u),others=(u.slides||[]).filter(x=>x!==d);let h=editing?addForm('slides',u):'';
+ if(d){const n=d.pages,i=deckCur(u,d),seen=pv(st,u.id).seen||[],cnt=seen.filter(k=>k<n).length+(seen.includes(i)?0:1),all=cnt>=n;
+  h+=`<div class="card deck"><div class="row"><b>${esc(d.title)}</b><span class="small mute">Slide ${i+1} of ${n}</span></div>
+  <div class="stage"><img src="slides/${esc(u.id)}/${i+1}.jpg" alt="Slide ${i+1} of ${n} of ${esc(d.title)}">${i<n-1?`<link rel="prefetch" href="slides/${esc(u.id)}/${i+2}.jpg">`:''}</div>
+  <div class="row deckbar"><button class="btn ghost" data-act="sgo" data-u="${esc(u.id)}" data-i="${i-1}" ${i?'':'disabled'}>← Previous</button>
+  <div class="dots">${Array.from({length:n},(_,k)=>`<button class="dt ${k===i?'cur':''} ${seen.includes(k)||k===i?'seen':''}" data-act="sgo" data-u="${esc(u.id)}" data-i="${k}" aria-label="Slide ${k+1}${seen.includes(k)?', viewed':''}"></button>`).join('')}</div>
+  ${i<n-1?`<button class="btn" data-act="sgo" data-u="${esc(u.id)}" data-i="${i+1}">Next →</button>`:all&&mainVid(u)?`<button class="btn coral" data-act="tab" data-tab="video">Watch the video →</button>`:all&&stepOf(u,'practice')?`<button class="btn coral" data-act="tab" data-tab="practice">Start practice →</button>`:'<span></span>'}</div>
+  <p class="small ${all?'okt':'mute'}" style="margin:10px 0 0">${all?`All ${n} slides viewed.${mainVid(u)?' The video is unlocked.':''}`:`${cnt} of ${n} slides viewed. View every slide to unlock the ${mainVid(u)?'video':'next step'}.`} You can also use the ← → keys.</p>
+  <p class="small" style="margin:8px 0 0"><a href="${esc(safeUrl(d.url))}" target="_blank" rel="noopener">Download PowerPoint</a> · <a href="${esc(safeUrl(d.pdf))}" target="_blank" rel="noopener">Open as PDF</a></p></div>`}
+ if(others.length)h+=`${d?'<h3 style="margin-top:22px">More slides from your teacher</h3>':''}<div class="grid wide">${others.map(it=>mediaHTML('slides',u,it)).join('')}</div>${d?'':'<p class="small mute">Open the slides to complete this step.</p>'}`;
+ if(!d&&!others.length&&!editing)h+='<div class="empty">No slides for this unit yet.</div>';
+ return h}
+
+// video step: unlocks after the slides; counts real watching time
+let ytReady=null,ytp=null,vTimer=null;
+function loadYT(){if(ytReady)return ytReady;ytReady=new Promise((res,rej)=>{if(window.YT?.Player)return res();const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{prev&&prev();res()};const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>rej('load');document.head.appendChild(s);setTimeout(()=>rej('timeout'),12000)});ytReady.catch(()=>{ytReady=null});return ytReady}
+const ytId=url=>(url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([\w-]{11})/)||[])[1];
+function videoStep(u){const v=mainVid(u),g=pv(st,u.id),f=Math.min(1,g.vid||0),done=!!g.video,url=safeUrl(v.url),id=ytId(url),extra=(u.videos||[]).filter(x=>x!==v);
+ return`${editing?addForm('videos',u):''}<div class="card"><div class="row"><b>${esc(v.title)}</b><span class="tag ${done?'ok':''}">${done?'Watched ✓':'Required'}</span></div>
+ <div class="vwrap">${id?`<div id="ytmain" data-yt="${id}"></div>`:`<video id="vmain" controls preload="metadata" src="${esc(url)}"></video>`}</div>
+ <div class="bar ${done?'m':''}" style="margin-top:12px"><i id="vbar" style="width:${Math.round((done?1:f)*100)}%"></i></div>
+ <p class="small" id="vtxt" style="margin:8px 0 0">${done?`Video watched. Practice is unlocked.`:`Watched ${Math.round(f*100)}%. Watch at least 90% to unlock the practice.`}</p>
+ <p id="vnext" style="margin:12px 0 0" ${done&&stepOf(u,'practice')?'':'hidden'}><button class="btn coral" data-act="tab" data-tab="practice">Start practice →</button></p>
+ <p id="ytfallback" class="small" hidden style="margin:10px 0 0">The video player couldn’t report your progress here. <a href="${esc(url)}" target="_blank" rel="noopener">Open it on YouTube</a>, then <button class="btn sm ghost" data-act="vmanual" data-u="${esc(u.id)}">I’ve watched it</button></p></div>
+ ${extra.length?`<h3 style="margin-top:22px">Extra videos (optional)</h3><div class="grid">${extra.map(it=>mediaHTML('videos',u,it)).join('')}</div>`:''}`}
+function vidTick(u,sec,dur){if(!(dur>0)||isT&&!st.track)return;const g=P(u.id);if(g.video)return;const before=Math.floor((g.vid||0)*10);g.vidSec=Math.min(dur,(g.vidSec||0)+sec);g.vid=g.vidSec/dur;
+ if(g.vid>=0.9){g.video=Date.now();g.vid=1;st.doing='Watched video: '+tt(u);touched(u);save();refreshHead(u);const t=$('#vtxt');if(t)t.textContent='Video watched. Practice is unlocked.';const nx=$('#vnext');if(nx&&stepOf(u,'practice'))nx.hidden=false}
+ else{st.doing='Watching video: '+tt(u);if(Math.floor(g.vid*10)!==before){save();refreshHead(u)}const t=$('#vtxt');if(t)t.textContent=`Watched ${Math.round(g.vid*100)}%. Watch at least 90% to unlock the practice.`}
+ const b=$('#vbar');if(b)b.style.width=Math.round(Math.min(1,g.vid)*100)+'%'}
+function mountVideo(u){clearInterval(vTimer);vTimer=null;if(ytp){try{ytp.destroy()}catch(_){}ytp=null}
+ const el=document.getElementById('ytmain');
+ if(el){const id=el.dataset.yt;loadYT().then(()=>{if(!el.isConnected)return;ytp=new YT.Player('ytmain',{host:'https://www.youtube-nocookie.com',videoId:id,width:'100%',height:'100%',playerVars:{rel:0,playsinline:1,modestbranding:1,origin:location.origin}});
+  vTimer=setInterval(()=>{try{if(!document.getElementById('ytmain')){clearInterval(vTimer);return}if(ytp.getPlayerState&&ytp.getPlayerState()===1)vidTick(u,2*(ytp.getPlaybackRate?.()||1),ytp.getDuration())}catch(_){}},2000)}).catch(()=>{const f=$('#ytfallback');if(f)f.hidden=false;el.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}" allowfullscreen style="width:100%;height:100%;border:0"></iframe>`});return}
+ const vm=document.getElementById('vmain');if(vm){let last=null;vm.addEventListener('timeupdate',()=>{const t=vm.currentTime;if(last!=null&&!vm.paused&&t>last&&t-last<1.5)vidTick(u,t-last,vm.duration);last=t})}}
+
+// practice step: answer everything, submit, get marked with corrections and personal feedback
+let pdraft={},pretry={};
+function practiceStep(u){if(editing)return addForm('mcq',u)+addForm('frq',u)+(u.mcq||[]).map((q,i)=>mcqHTML(u,q,i)).join('')+(u.frq||[]).map((q,i)=>frqHTML(u,q,i)).join('');
+ const g=pv(st,u.id);if(g.sub&&!pretry[u.id])return practiceResult(u,g.sub);
+ const D=pdraft[u.id]=pdraft[u.id]||{m:{},f:{}},nm=(u.mcq||[]).length,nf=(u.frq||[]).length;
+ const mc=(u.mcq||[]).map((q,i)=>`<div class="card q"><div class="qn">Question ${i+1}</div><div class="qt">${esc(q.t)}</div><div class="opts">${(q.o||[]).map((o,k)=>`<button class="opt ${D.m[q.id]===k?'sel':''}" data-act="ppick" data-u="${esc(u.id)}" data-q="${esc(q.id)}" data-k="${k}"><span class="l">${LET[k]}</span><span>${esc(o)}</span></button>`).join('')}</div></div>`).join('');
+ const fr=(u.frq||[]).map((q,i)=>`<div class="card q"><div class="qn">Free response ${i+1}</div><div class="qt">${esc(q.t)}</div>${(q.parts||[]).map((p,j)=>{const v=D.f[q.id]?.[p.id]??'',a=`data-pu="${esc(u.id)}" data-pq="${esc(q.id)}" data-pp="${esc(p.id)}"`;return`<div class="part"><div><b>(${'abcdefgh'[j]})</b> ${esc(p.t)}</div>${p.kind==='num'?`<div class="ans"><input inputmode="decimal" ${a} value="${esc(v)}" aria-label="Answer to part ${j+1}" placeholder="Your answer">${p.u?`<span class="mute">${esc(p.u)}</span>`:''}</div>`:`<textarea ${a} aria-label="Answer to part ${j+1}" placeholder="Write your answer and working…">${esc(v)}</textarea>`}</div>`}).join('')}</div>`).join('');
+ return`<div class="card note2"><b>Practice activity</b><p class="small mute" style="margin:4px 0 0">Answer every question, then submit. You’ll get your score, a correction for each mistake and personal feedback. ${g.sub?'Your new attempt replaces the old one; your best score is kept.':''}</p></div>
+ ${nm?`<h3 style="margin-top:20px">Part A · Multiple choice</h3>${mc}`:''}${nf?`<h3 style="margin-top:20px">Part B · Free response</h3>${fr}`:''}
+ <p style="margin-top:18px"><button class="btn coral" data-act="psub" data-u="${esc(u.id)}">Submit practice</button> <span class="small mute" id="pleft"></span></p>`}
+function submitPractice(u,force){const D=pdraft[u.id]||{m:{},f:{}},items=[];let blank=0;
+ for(const q of u.mcq||[]){const k=D.m[q.id];if(k===undefined)blank++;items.push({t:'m',id:q.id,pick:k??null,ok:k===q.c})}
+ for(const q of u.frq||[])for(const p of q.parts||[]){const v=String(D.f[q.id]?.[p.id]??'').trim();if(!v)blank++;if(p.kind==='num'){const x=num(v),a=parseFloat(p.a);items.push({t:'f',id:q.id,pid:p.id,v,ok:!!v&&isFinite(x)&&Math.abs(x-a)<=Math.max(Math.abs(a)*TOL,1e-9)})}else items.push({t:'f',id:q.id,pid:p.id,v:v.slice(0,4000),ok:null,text:true})}
+ if(blank&&!force)return blank;
+ const sc=items.filter(x=>x.ok!==null),c=sc.filter(x=>x.ok).length,n=sc.length,pct=n?Math.round(c/n*100):100;
+ const g=P(u.id);g.sub={at:Date.now(),c,n,pct,items};g.best=Math.max(g.best||0,pct);g.tries=(g.tries||0)+1;delete pretry[u.id];delete pdraft[u.id];
+ st.doing=`Submitted practice: ${tt(u)} (${pct}%)`;touched(u);save();return 0}
+function feedback(u,sub){const first=(myName||'').split(' ')[0],F=[],d=deckOf(u);const slide=(i,l)=>d?` <button class="btn sm ghost" data-act="sgo" data-u="${esc(u.id)}" data-i="${i-1}">${l} (slide ${i})</button>`:'';
+ const qm=Object.fromEntries((u.mcq||[]).map(q=>[q.id,q])),qf=Object.fromEntries((u.frq||[]).map(q=>[q.id,q]));
+ const wm=sub.items.filter(x=>x.t==='m'&&!x.ok),wn=sub.items.filter(x=>x.t==='f'&&x.ok===false),bl=sub.items.filter(x=>x.t==='m'?x.pick==null:x.ok===false&&!x.v).length,tx=sub.items.filter(x=>x.text&&x.v);
+ const p=sub.pct;F.push(p>=90?`<b>Excellent work${first?', '+esc(first):''}!</b> You clearly understand ${esc(tt(u))}.`:p>=70?`<b>Good work${first?', '+esc(first):''}.</b> You have the main ideas of ${esc(tt(u))}; a few details need tightening.`:p>=50?`<b>You’re on your way${first?', '+esc(first):''}.</b> Some key ideas in ${esc(tt(u))} need another look before they stick.`:`<b>Let’s strengthen the basics${first?', '+esc(first):''}.</b> Go back through the key ideas of ${esc(tt(u))}, then try the practice again.`);
+ if(wm.length){const tops=wm.map(x=>qm[x.id]).filter(Boolean).map(q=>'“'+esc(q.t.split(' ').slice(0,8).join(' '))+'…”');F.push(`<b>Concepts:</b> you missed ${wm.length} multiple-choice question${wm.length>1?'s':''} (${tops.join('; ')}). Read each explanation below, then revisit the ideas behind them.${slide(3,'Key ideas')}${slide(6,'Common mistakes')}`)}
+ for(const x of wn){if(!x.v)continue;const q=qf[x.id],pp=q?.parts.find(z=>z.id===x.pid);if(!pp)continue;const v=num(x.v),a=parseFloat(pp.a);let why='Write the equation first, substitute with units, then check the size of the answer.';
+  if(isFinite(v)&&a){const r=v/a,lg=Math.log10(Math.abs(r));if(r<0)why='The size is close but the sign is wrong: check which direction you chose as positive.';else if(Math.abs(lg-Math.round(lg))<0.02&&Math.round(lg)!==0)why=`Your answer is off by a factor of 10${Math.round(lg)>0?'':'⁻'}${'⁰¹²³⁴⁵⁶⁷⁸⁹'[Math.abs(Math.round(lg))]||'^'+Math.abs(Math.round(lg))}: check unit conversions (cm, mm, µ, n) and powers of ten.`;else if(Math.abs(r-2)<0.05||Math.abs(r-0.5)<0.03)why=`Your answer is ${r>1?'double':'half'} the correct value: look for a missing or extra ½ or factor of 2.`;else if(Math.abs(Math.sqrt(Math.abs(v))-a)/Math.abs(a)<0.03||Math.abs(v-a*a)/Math.abs(a*a)<0.03)why='It looks like a square or square root was missed: check every squared term.'}
+  F.push(`<b>Calculation:</b> you wrote ${esc(x.v)}${pp.u?' '+esc(pp.u):''}; the answer is ${esc(pp.a)}${pp.u?' '+esc(pp.u):''}. ${why}${slide(4,'Key equations')}${slide(5,'Worked example')}`)}
+ if(bl)F.push(`<b>Blanks:</b> you left ${bl} answer${bl>1?'s':''} empty. Always write something: a partly right method still teaches you more than a blank.`);
+ if(tx.length)F.push('<b>Written answers:</b> compare what you wrote with the model answer in the corrections below, and fix anything that is missing.');
+ F.push(p>=70?`<b>Next step:</b> ${u.quiz?.length?'take the unit quiz to test yourself under time, or ':''}move on to your next unit.`:'<b>Next step:</b> review the slides above, then press “Try the practice again”. Your best score is kept.');
+ return F}
+function practiceResult(u,sub){const g=pv(st,u.id),qm=Object.fromEntries((u.mcq||[]).map(q=>[q.id,q])),qf=Object.fromEntries((u.frq||[]).map(q=>[q.id,q]));
+ const list=myUnits(),i=list.findIndex(x=>x.id===u.id),nx=list[i+1];
+ const corr=sub.items.map((x,k)=>{if(x.t==='m'){const q=qm[x.id];if(!q)return'';return`<div class="card q"><div class="qn">${x.ok?'Correct':x.pick==null?'Not answered':'Incorrect'}</div><div class="qt">${esc(q.t)}</div><div class="fb ${x.ok?'ok':'bad'}">${x.pick!=null?`Your answer: ${LET[x.pick]}. ${esc(q.o[x.pick])}\n`:''}${x.ok?'':`Correct answer: ${LET[q.c]}. ${esc(q.o[q.c])}\n`}${esc(q.ex)}</div></div>`}
+  const q=qf[x.id],p=q?.parts.find(z=>z.id===x.pid);if(!p)return'';return`<div class="card q"><div class="qn">${x.text?'Written answer':x.ok?'Correct':x.v?'Incorrect':'Not answered'}</div><div class="qt">${esc(q.t)}<br><b>${esc(p.t)}</b></div><div class="fb ${x.text?'sol':x.ok?'ok':'bad'}">${x.v?`Your answer: ${esc(x.v)}${p.kind==='num'&&p.u?' '+esc(p.u):''}\n`:''}${p.kind==='num'&&!x.ok?`Correct answer: ${esc(p.a)} ${esc(p.u||'')}\n`:''}${x.text?'Model answer: ':'Worked solution: '}${esc(p.ex)}</div></div>`}).join('');
+ return`<div class="card" style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center"><div class="score ${sub.pct>=70?'ok':'bad'}">${sub.pct}%</div><div><h2 style="margin:0 0 4px">Practice marked</h2><p style="margin:0">You got <b>${sub.c} of ${sub.n}</b> right${g.tries>1?` · attempt ${g.tries} · best ${g.best}%`:''}.</p>${udone(u)?'<p style="margin:6px 0 0"><span class="tag ok">Module completed ✓</span></p>':''}</div></div>
+ <h3 style="margin-top:22px">Your feedback</h3><div class="card"><ul class="fbl">${feedback(u,sub).map(t=>`<li>${t}</li>`).join('')}</ul></div>
+ <h3 style="margin-top:22px">Corrections</h3>${corr}
+ <p class="row" style="margin-top:16px"><button class="btn ghost" data-act="pretry" data-u="${esc(u.id)}">Try the practice again</button>${nx?`<a class="btn coral" href="#unit-${esc(nx.id)}">Next unit: ${esc(tt(nx))} →</a>`:''}</p>`}
+
+// overview pages for the top menu (slides, videos, practice)
+function pathPage(k){const name={slides:'Slides',videos:'Videos',practice:'Practice'}[k],sk=k==='videos'?'video':k,list=myUnits();
+ const rows=list.map(u=>{const x=stepOf(u,sk);if(!x)return'';const lk=x.locked&&!isT;return`<div class="card prow2 ${x.state}"><span class="sn">${x.done?'✓':lk?ico(LOCK,15):'•'}</span><div style="flex:1;min-width:0"><b>${esc(tt(u))}</b><div class="small mute">${x.done?'Completed':lk?'Locked':'In progress'} · ${esc(x.detail)}</div></div><div class="small mute" style="min-width:44px;text-align:right">${upct(u)}%</div><button class="btn sm ${x.done?'ghost':''}" data-act="goto" data-u="${esc(u.id)}" data-k="${lk?(nextStep(u)?.k||sk):sk}">${x.done?'Review':lk?'Unlock it':'Open'}</button></div>`}).join('');
+ $('#app').innerHTML=`<h1>${name}</h1><p class="mute">${k==='slides'?'Start every unit here: view each slide to unlock its video.':k==='videos'?'Each unit’s video unlocks once you have viewed all of its slides.':'Practice unlocks after the video. Submit it to get marked, corrected and to complete the unit.'}</p><p id="flash" class="small" role="status"></p>${rows||'<div class="empty">Nothing here for your course yet.</div>'}`}
+
 
 // ---------- saving student work (one write at a time)
 let saving=false,dirty=false;
-async function save(){if(!saveOK||!st)return;if(saving){dirty=true;return}saving=true;try{st.lastActive=Date.now();const{error}=await sb.from('profiles').update({track:st.track,doing:st.doing||'',last_active:new Date().toISOString(),state:{started:st.started,ws:st.ws,quizzes:st.quizzes||[]}}).eq('id',me);if(error)throw error}catch(e){msg('Couldn’t save just now. It will try again with your next answer.')}saving=false;if(dirty){dirty=false;save()}}
+async function save(){if(!saveOK||!st)return;if(saving){dirty=true;return}saving=true;try{st.lastActive=Date.now();const{error}=await sb.from('profiles').update({track:st.track,doing:st.doing||'',last_active:new Date().toISOString(),state:{started:st.started,ws:st.ws,quizzes:st.quizzes||[],prog:st.prog||{}}}).eq('id',me);if(error)throw error}catch(e){msg('Couldn’t save just now. It will try again with your next answer.')}saving=false;if(dirty){dirty=false;save()}}
 function msg(t){const n=$('#flash');if(n)n.textContent=t}
 async function putUnit(u){const o=clone(u);delete o.id;if(o.slides)o.slides=o.slides.filter(x=>!x.builtin);try{const{error}=await sb.from('units').upsert({id:u.id,data:o,updated_at:new Date().toISOString()});if(error)throw error;const i=units.findIndex(x=>x.id===u.id);if(i<0)units.push(clone(u));else units[i]=clone(u);rerender();return true}catch(e){msg('Couldn’t save that change. Check your connection and try again.');return false}}
 
 // ---------- routing and chrome
 function route(){const h=location.hash.slice(1)||'home';return h.startsWith('unit-')?{v:'unit',id:h.slice(5)}:{v:h}}
-function chrome(){const r=route();const items=[['home','Home'],...SECT.map(s=>[s.id,s.short||s.name]),['quiz','Quizzes']];if(isT)items.push(['teacher','Class']);
+function chrome(){const r=route();const items=[['home','Home'],['slides','Slides'],['videos','Videos'],['practice','Practice'],['quiz','Quizzes']];if(isT)items.push(['teacher','Class']);
  $('#nav').innerHTML=items.map(([h,l])=>`<a href="#${h}" class="${r.v===h?'on':''}">${l}</a>`).join('');
  $('#edt').innerHTML=isT&&r.v!=='teacher'?`<button class="toggle ${editing?'on':''}" id="tgl">${editing?'Done editing':'Add or edit content'}</button>`:''}
 function render(){if(!st)return;pending=false;chrome();const r=route();$('#hero').innerHTML='';
@@ -167,7 +294,7 @@ function render(){if(!st)return;pending=false;chrome();const r=route();$('#hero'
  if(!st.track&&!isT||r.v==='track')return pickTrack();
  if(!uReady){$('#app').innerHTML='<p class="mute">Loading units…</p>';return}
  if(r.v==='unit'){const u=units.find(x=>x.id===r.id);if(u)return unitPage(u)}
- if(SECT.some(s=>s.id===r.v))return sectionPage(r.v);
+ if(['slides','videos','practice','mcq','frq'].includes(r.v))return pathPage(r.v==='mcq'||r.v==='frq'?'practice':r.v);
  if(r.v==='quiz')return quizPage();
  home()}
 function pickTrack(){$('#app').innerHTML=`<h1>Which physics course are you taking?</h1><p class="mute">This sets which units you see. You can change it any time.</p>
@@ -210,16 +337,16 @@ function heroPic(){const st=[[24,30],[70,70],[150,22],[214,58],[300,18],[420,40]
  </g>
 </svg>`}
 
-function home(){const list=myUnits();let c=0,n=0,mast=0;for(const u of list){const t=tally(st.ws,u);c+=t.c;n+=t.n;if(t.n&&t.p>=MASTER)mast++}
- const pct=n?Math.round(c/n*100):0;
+function home(){const list=myUnits(),act=list.filter(u=>steps(u).length);const pct=act.length?Math.round(act.reduce((a,u)=>a+upct(u),0)/act.length):0,mast=act.filter(u=>udone(u)).length;
  $('#hero').innerHTML=`<section class="band"><div class="hero"><div><p style="margin:0 0 6px;font-weight:600;color:#fff">${myName?'Welcome back, '+esc(myName.split(' ')[0]):'Welcome to Physics Hub'}</p><h1>${st.track?esc(trackName(st.track)):'All courses'}</h1>
- <p>Learn each unit, watch, practise with instant marking, then test yourself with a graded quiz.</p>
- <div class="ring"><svg width="74" height="74" viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="31" fill="none" stroke="#ffffff33" stroke-width="8"/><circle cx="37" cy="37" r="31" fill="none" stroke="#7ef0c0" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(pct/100*194.8).toFixed(1)} 300" transform="rotate(-90 37 37)"/></svg><div><b>${pct}%</b><div class="small" style="color:#dfe5ff">of questions right · ${mast} of ${list.length} units mastered</div></div></div>
+ <p>Each unit: view the slides, watch the video, then submit the practice for marking and feedback.</p>
+ <div class="ring"><svg width="74" height="74" viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="31" fill="none" stroke="#ffffff33" stroke-width="8"/><circle cx="37" cy="37" r="31" fill="none" stroke="#7ef0c0" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(pct/100*194.8).toFixed(1)} 300" transform="rotate(-90 37 37)"/></svg><div><b>${pct}%</b><div class="small" style="color:#dfe5ff">course progress · ${mast} of ${act.length} units completed</div></div></div>
  </div><div class="pic">${heroPic()}</div></div></section>`;
- const tiles=`<div class="tiles">${SECT.map(s=>{const k=list.reduce((a,u)=>a+(u[s.id]||[]).length,0);return`<a class="tile" href="#${s.id}"><span class="ic">${ico(s.ic,26)}</span><span><b>${s.name}</b><span class="small mute">${k} ${s.id==='slides'?'deck':s.id==='videos'?'video':'question'}${k===1?'':'s'} · ${s.sub}</span></span></a>`}).join('')}<a class="tile" href="#quiz"><span class="ic" style="background:light-dark(#fff4d6,#3a2f10);color:light-dark(#a86200,#ffc857)">${ico(QIC,26)}</span><span><b>Quizzes</b><span class="small mute">Timed tests · final grade and advice</span></span></a></div>`;
- const cards=list.map(u=>{const t=tally(st.ws,u),m=t.n&&t.p>=MASTER;return`<div class="card unit"><div class="row"><h3 style="margin:0">${esc(tt(u))}</h3>${m?'<span class="tag ok">Mastered</span>':t.c?'<span class="tag">In progress</span>':''}</div>
-  <p class="mute small" style="margin:0">${esc(u.blurb)}</p><p class="small mute" style="margin:0">${(u.slides||[]).length} slides · ${(u.videos||[]).length} videos · ${(u.mcq||[]).length} MCQ · ${(u.frq||[]).length} FRQ</p>
-  <div class="bar ${m?'m':''}"><i style="width:${Math.round(t.p*100)}%"></i></div><div class="row"><span class="small mute">${t.n?`${t.c} of ${t.n} right`:'Lesson and videos ready'}</span><a class="btn sm ${t.c?'ghost':''}" href="#unit-${esc(u.id)}">${t.c?'Continue':'Open unit'}</a></div></div>`}).join('');
+  const tile=(h,ic,nm,sub)=>`<a class="tile" href="#${h}"><span class="ic">${ico(ic,26)}</span><span><b>${nm}</b><span class="small mute">${sub}</span></span></a>`;
+  const tiles=`<div class="tiles">${tile('slides',SECT[0].ic,'1 · Slides','View every slide to unlock the video')}${tile('videos',SECT[1].ic,'2 · Videos','Unlock after the slides')}${tile('practice',SECT[2].ic,'3 · Practice','Submit for marking and feedback')}<a class="tile" href="#quiz"><span class="ic" style="background:light-dark(#fff4d6,#3a2f10);color:light-dark(#a86200,#ffc857)">${ico(QIC,26)}</span><span><b>Quizzes</b><span class="small mute">Timed tests · final grade and advice</span></span></a></div>`;
+  const cards=list.map(u=>{const S=steps(u),p=upct(u),dn=udone(u),nx=nextStep(u);return`<div class="card unit"><div class="row"><h3 style="margin:0">${esc(tt(u))}</h3>${dn?'<span class="tag ok">Completed ✓</span>':p?'<span class="tag">In progress</span>':'<span class="tag">Not started</span>'}</div>
+   <p class="mute small" style="margin:0">${esc(u.blurb)}</p><div class="ministeps">${S.map(x=>`<span class="ms ${x.state}">${x.done?'✓':x.locked?ico(LOCK,12):'•'} ${x.name}</span>`).join('')}</div>
+   <div class="bar ${dn?'m':''}"><i style="width:${p}%"></i></div><div class="row"><span class="small mute"><b>${p}%</b>${nx?' · next: '+nx.name.toLowerCase():''}</span><a class="btn sm ${dn?'ghost':''}" href="#unit-${esc(u.id)}">${dn?'Review':p?'Continue':'Start'}</a></div></div>`}).join('');
  const G=[['General',['gen']],['AP',['ap1','ap2','apcm','apce']],['IB',['ibsl','ibhl']]];
  const chips=`<div class="courses">${isT?`<div class="cg"><span>Teacher</span><button class="chip ${st.track?'':'on'}" data-act="track" data-t="">All courses</button></div>`:''}${G.map(([g,ids])=>`<div class="cg"><span>${g}</span>${ids.map(id=>`<button class="chip ${st.track===id?'on':''}" data-act="track" data-t="${id}">${esc(trackName(id).replace('AP Physics ','AP ').replace('IB Physics ','IB '))}</button>`).join('')}</div>`).join('')}</div>`;
  $('#app').innerHTML=`${chips}${tiles}
@@ -228,11 +355,16 @@ function home(){const list=myUnits();let c=0,n=0,mast=0;for(const u of list){con
  <p class="foot">Lessons and questions written for this hub. Reading links go to OpenStax (CC BY 4.0 / CC BY-NC-SA 4.0) and PhET Interactive Simulations, University of Colorado Boulder.</p>`}
 
 // ---------- unit page with tabs
-function unitPage(u){if(st.doing!==tt(u)){st.doing=tt(u);save()}const T=[['lesson','Lesson'],...SECT.map(s=>[s.id,s.name+' ('+(u[s.id]||[]).length+')']),['quiz','Quiz']];
- if(!T.some(t=>t[0]===tab))tab='lesson';const t=tally(st.ws,u);
- $('#app').innerHTML=`<p class="small"><a href="#home">← Home</a></p><div class="row"><h1 style="margin:0">${esc(tt(u))}</h1><span class="tag ${t.n&&t.p>=MASTER?'ok':''}">${t.c} of ${t.n} right</span></div>
- <p class="mute">${esc(u.blurb)}</p><div class="tabs" role="tablist">${T.map(([k,l])=>`<button role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}" data-act="tab" data-tab="${k}">${l}</button>`).join('')}</div>
- <p id="flash" class="small" role="status"></p><div id="tabbody">${tab==='lesson'?lessonHTML(u):tab==='quiz'?unitQuizHTML(u):sectionHTML(tab,u,false)}</div>`}
+let tabU=null;
+function unitPage(u){if(tabU!==u.id){tabU=u.id;const n=nextStep(u),S=steps(u);tab=n?n.k:S.length?S[0].k:'lesson';sIdx[u.id]=null}
+ const S=steps(u);if(!['lesson','quiz',...S.map(x=>x.k)].includes(tab))tab=S[0]?.k||'lesson';
+ if(st.doing!==tt(u)&&!/^(Slides|Watching|Watched|Submitted)/.test(st.doing||'')){st.doing=tt(u);save()}
+ const d=deckOf(u);if(tab==='slides'&&d&&canOpen(u,'slides'))seeSlide(u,deckCur(u,d));
+ const lockedNow=S.find(x=>x.k===tab)?.locked&&!isT;
+ $('#app').innerHTML=`<p class="small"><a href="#home">← Home</a></p><h1 style="margin:0">${esc(tt(u))}</h1>
+ <p class="mute">${esc(u.blurb)}</p><div id="uhead">${headHTML(u)}</div>
+ <p id="flash" class="small" role="status"></p><div id="tabbody">${lockedNow?lockedHTML(u,tab):tab==='lesson'?lessonHTML(u):tab==='quiz'?unitQuizHTML(u):tab==='slides'?slidesStep(u):tab==='video'?videoStep(u):practiceStep(u)}</div>`;
+ if(tab==='video'&&!lockedNow)mountVideo(u);else mountVideo({})}
 function lessonHTML(u){const body=String(u.lesson||'').split(/\n\s*\n/).filter(Boolean).map(p=>{let h=esc(p.trim()).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');return h.startsWith('= ')?`<div class="eq">${h.slice(2)}</div>`:`<p>${h.replace(/\n/g,'<br>')}</p>`}).join('');
  const links=(u.links||[]).filter(l=>safeUrl(l.url)).map(l=>`<a href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.title||l.url)}</a>`).join(' · ');
  return`${editing?unitForm(u):''}<div class="card lesson">${body||'<p class="mute">No lesson text yet.</p>'}${links?`<p class="small">${links}</p>`:''}</div>`}
@@ -254,7 +386,7 @@ function mediaHTML(k,u,it){const url=safeUrl(it.url);const isFile=!!it.path||url
  const pdf=it.pdf?safeUrl(it.pdf):'';
  const yt=/youtu\.?be/i.test(url);
  return`<div class="card media"><div class="res"><span class="ic">${ico(SECT.find(s=>s.id===k).ic)}</span><div style="flex:1"><h3 style="margin:0">${esc(it.title)}</h3><span class="small mute">${isFile?(ct.includes('pdf')?'PDF slides':ct.includes('presentation')||/\.pptx?$/i.test(url)?'PowerPoint':k==='videos'?'Video':'File'):yt?'YouTube':/\.pptx?(\?|$)/i.test(url)?(it.builtin?'PowerPoint · 8 slides':'PowerPoint'):'Link'}</span></div>${delBtn(u,k,it.id)}</div>
- ${view}${url&&!(isFile&&k==='videos')&&!ytid?`<p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm ghost" href="${esc(url)}" target="_blank" rel="noopener">${k==='videos'?'Watch ↗':/\.pptx?(\?|$)/i.test(url)?'Download PowerPoint':'Open slides ↗'}</a>${pdf?`<a class="btn sm ghost" href="${esc(pdf)}" target="_blank" rel="noopener">Open as PDF ↗</a>`:''}</p>`:''}</div>`}
+ ${view}${url&&!(isFile&&k==='videos')&&!ytid?`<p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm ghost" href="${esc(url)}" target="_blank" rel="noopener" ${k==='slides'?`data-open="${esc(u.id)}"`:''}>${k==='videos'?'Watch ↗':/\.pptx?(\?|$)/i.test(url)?'Download PowerPoint':'Open slides ↗'}</a>${pdf?`<a class="btn sm ghost" href="${esc(pdf)}" target="_blank" rel="noopener">Open as PDF ↗</a>`:''}</p>`:''}</div>`}
 function mcqHTML(u,q,i){const r=st.ws?.[u.id]?.mcq?.[q.id];const done=!!r;
  const opts=(q.o||[]).map((o,k)=>{let cls='';if(done){if(k===q.c)cls='good';else if(k===r.pick)cls='bad'}return`<button class="opt ${cls}" data-act="mcq" data-u="${esc(u.id)}" data-q="${esc(q.id)}" data-k="${k}" ${done?'disabled':''}><span class="l">${LET[k]}</span><span>${esc(o)}</span></button>`}).join('');
  const fb=done?(r.ok?`<div class="fb ok"><b>Correct!</b> ${esc(q.ex)}</div>`:`<div class="fb bad"><b>Not quite.</b> The correct answer is ${LET[q.c]}: ${esc(q.o[q.c])}.\n${esc(q.ex)}</div>`):'';
@@ -289,19 +421,19 @@ function partRow(){return`<div class="prow"><div class="f2"><div><label>Part</la
  <div class="f2"><div><label>Correct number</label><input name="pa" inputmode="decimal" placeholder="e.g. 4.0"></div><div><label>Unit</label><input name="pu" placeholder="e.g. m/s²"></div></div><label>Worked solution / model answer</label><textarea name="pe" required></textarea></div>`}
 
 // ---------- teacher view
-async function loadRoster(){const{data,error}=await sb.from('profiles').select('id,email,full_name,role,track,doing,last_active,state');if(error){$('#app').innerHTML='<p class="note">Couldn’t load the class list. Reload to try again.</p>';return}roster=data.filter(p=>p.role!=='teacher').map(p=>({id:p.id,track:p.track,doing:p.doing,lastActive:p.last_active?Date.parse(p.last_active):0,ws:p.state?.ws||{},quizzes:p.state?.quizzes||[],role:p.role}));names=Object.fromEntries(data.map(p=>[p.id,{name:p.full_name||p.email,email:p.email}]));if(route().v==='teacher')drawTeacher()}
+async function loadRoster(){const{data,error}=await sb.from('profiles').select('id,email,full_name,role,track,doing,last_active,state');if(error){$('#app').innerHTML='<p class="note">Couldn’t load the class list. Reload to try again.</p>';return}roster=data.filter(p=>p.role!=='teacher').map(p=>({id:p.id,track:p.track,doing:p.doing,lastActive:p.last_active?Date.parse(p.last_active):0,ws:p.state?.ws||{},quizzes:p.state?.quizzes||[],prog:p.state?.prog||{},role:p.role}));names=Object.fromEntries(data.map(p=>[p.id,{name:p.full_name||p.email,email:p.email}]));if(route().v==='teacher')drawTeacher()}
 function teacher(){drawTeacher();loadRoster()}
 function drawTeacher(){const now=Date.now(),live=roster.filter(r=>now-(r.lastActive||0)<LIVE),today=roster.filter(r=>now-(r.lastActive||0)<864e5);
  const rows=[...roster].sort((a,b)=>(b.lastActive||0)-(a.lastActive||0)).map(r=>{const on=now-(r.lastActive||0)<LIVE,nm=names?.[r.id]?.name||'Someone';
-  const us=units.filter(u=>(u.tracks||[]).includes(r.track));let c=0,n=0;for(const u of us){const t=tally(r.ws,u);c+=t.c;n+=t.n}
-  const work=us.map(u=>{const t=tally(r.ws,u);const txt=(u.frq||[]).flatMap(q=>(q.parts||[]).filter(p=>p.kind==='text'&&r.ws?.[u.id]?.frq?.[q.id]?.[p.id]).map(p=>{const a=r.ws[u.id].frq[q.id][p.id];return`<div class="small" style="margin:6px 0"><b>${esc(p.t)}</b><br>${esc(a.v)} <span class="tag ${a.ok?'ok':''}">${a.ok?'self-marked right':a.ok===false?'self-marked not yet':'not checked'}</span></div>`}));
-   return`<div style="margin:8px 0"><div class="small">${esc(tt(u))}: ${t.c}/${t.n}</div><div class="bar ${t.p>=MASTER?'m':''}" style="max-width:220px"><i style="width:${Math.round(t.p*100)}%"></i></div>${txt.join('')}</div>`}).join('');
-  return`<tr><td><span class="dot ${on?'live':''}"></span>${esc(nm)}${r.id===me?' <span class="mute">(you)</span>':''}${names?.[r.id]?.email?`<div class="small mute">${esc(names[r.id].email)}</div>`:''}</td><td>${esc(trackName(r.track))}</td><td>${on?'<b>Working now</b>':esc(ago(r.lastActive))}${r.doing?`<div class="small mute">${esc(r.doing)}</div>`:''}</td><td>${n?Math.round(c/n*100)+'%':'–'}<div class="small mute">${c} of ${n} right</div></td><td>${(()=>{const z=(r.quizzes||[]).at(-1);return z?`<b>${grade(z.pct)}</b> ${z.pct}%<div class="small mute">${esc(ago(z.at))} · ${(r.quizzes||[]).length} taken</div>`:'–'})()}</td><td>${us.length?`<details><summary>View work</summary>${work}</details>`:''}</td></tr>`}).join('');
+  const us=units.filter(u=>(u.tracks||[]).includes(r.track)).sort((x,y)=>(x.orders?.[r.track]??x.order??0)-(y.orders?.[r.track]??y.order??0)).filter(u=>steps(u,r).length);const op=us.length?Math.round(us.reduce((a,u)=>a+upct(u,r),0)/us.length):0,nd=us.filter(u=>udone(u,r)).length;
+  const work=us.filter(u=>upct(u,r)>0).map(u=>{const S=steps(u,r),g=pv(r,u.id),txt=(g.sub?.items||[]).filter(x=>x.text&&x.v).map(x=>{const q=(u.frq||[]).find(z=>z.id===x.id),pp=q?.parts.find(z=>z.id===x.pid);return`<div class="small" style="margin:4px 0"><b>${esc(pp?.t||'Written answer')}</b><br>${esc(x.v)}</div>`}).join('');
+   return`<div style="margin:8px 0"><div class="small"><b>${esc(u.titles?.[r.track]||u.title)}</b> · ${upct(u,r)}%${udone(u,r)?' ✓':''}</div><div class="bar ${udone(u,r)?'m':''}" style="max-width:240px"><i style="width:${upct(u,r)}%"></i></div><div class="small mute">${S.map(x=>`${x.name}: ${x.done?(x.k==='practice'?g.sub.pct+'%':'✓'):x.locked?'locked':esc(x.detail)}`).join(' · ')}</div>${txt}</div>`}).join('')||'<span class="small mute">Not started</span>';
+  return`<tr><td><span class="dot ${on?'live':''}"></span>${esc(nm)}${r.id===me?' <span class="mute">(you)</span>':''}${names?.[r.id]?.email?`<div class="small mute">${esc(names[r.id].email)}</div>`:''}</td><td>${esc(trackName(r.track))}</td><td>${on?'<b>Working now</b>':esc(ago(r.lastActive))}${r.doing?`<div class="small mute">${esc(r.doing)}</div>`:''}</td><td><b>${op}%</b><div class="bar ${op>=100?'m':''}" style="max-width:120px;margin:4px 0"><i style="width:${op}%"></i></div><div class="small mute">${nd} of ${us.length} units completed</div></td><td>${(()=>{const z=(r.quizzes||[]).at(-1);return z?`<b>${grade(z.pct)}</b> ${z.pct}%<div class="small mute">${esc(ago(z.at))} · ${(r.quizzes||[]).length} taken</div>`:'–'})()}</td><td>${us.length?`<details><summary>View work</summary>${work}</details>`:''}</td></tr>`}).join('');
  const miss=[];for(const u of units)for(const q of u.mcq||[]){let tr=0,wr=0;for(const r of roster){const a=r.ws?.[u.id]?.mcq?.[q.id];if(a){tr++;if(!a.ok)wr++}}if(tr)miss.push({u,q,tr,wr})}
  miss.sort((a,b)=>b.wr/b.tr-a.wr/a.tr);
  $('#app').innerHTML=`<h1>Who’s working</h1><p class="mute">Refreshes every 30 seconds. “Working now” means active in the last 5 minutes.</p>
  <div class="stats"><div class="card stat"><b>${live.length}</b><span class="mute small">working now</span></div><div class="card stat"><b>${today.length}</b><span class="mute small">active today</span></div><div class="card stat"><b>${roster.length}</b><span class="mute small">students so far</span></div></div>
- <div class="card">${roster.length?`<table class="stack"><thead><tr><th>Student</th><th>Course</th><th>Last active</th><th>Practice</th><th>Latest quiz</th><th>Work</th></tr></thead><tbody>${rows}</tbody></table>`:'<p class="mute">No students yet. Once you share the hub and a student signs in and picks a course, they appear here.</p>'}</div>
+ <div class="card">${roster.length?`<table class="stack"><thead><tr><th>Student</th><th>Course</th><th>Last active</th><th>Progress</th><th>Latest quiz</th><th>Units</th></tr></thead><tbody>${rows}</tbody></table>`:'<p class="mute">No students yet. Once you share the hub and a student signs in and picks a course, they appear here.</p>'}</div>
  ${miss.length?`<h2 style="margin-top:28px">Most-missed multiple-choice questions</h2><div class="card"><table class="stack"><thead><tr><th>Question</th><th>Unit</th><th>Got it wrong</th></tr></thead><tbody>${miss.slice(0,6).map(m=>`<tr><td>${esc(m.q.t)}</td><td>${esc(m.u.title)}</td><td>${m.wr} of ${m.tr}</td></tr>`).join('')}</tbody></table></div>`:''}`}
 
 
@@ -357,6 +489,8 @@ function resultView(){const{rec,res}=qres,g=grade(rec.pct);
  <div class="fb ${ok?'ok':'bad'}">${blank?'':`Your answer: ${q.kind==='num'?esc(a+' '+(q.u||'')):LET[a]+'. '+esc(q.o[a])}\n`}${ok?'':`Correct answer: ${q.kind==='num'?esc(q.a+' '+(q.u||'')):LET[q.c]+'. '+esc(q.o[q.c])}\n`}${esc(q.ex)}</div></div>`).join('')}
  <p><button class="btn" data-act="qdone">Back to quizzes</button></p>`}
 setInterval(()=>{if(!qr)return;const left=qr.limit-(Date.now()-qr.start);const t=$('#qt');if(t)t.textContent=fmt(Math.max(0,left));if(left<=0){location.hash='quiz';finishQuiz()}},1000);
+document.addEventListener('input',e=>{const t=e.target.dataset;if(t?.pu){const D=pdraft[t.pu]=pdraft[t.pu]||{m:{},f:{}};(D.f[t.pq]=D.f[t.pq]||{})[t.pp]=e.target.value}});
+document.addEventListener('keydown',e=>{if(tab!=='slides'||route().v!=='unit'||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const u=U(tabU),dk=u&&deckOf(u);if(!dk)return;const i=deckCur(u,dk);if(e.key==='ArrowRight'&&i<dk.pages-1){sIdx[u.id]=i+1;rerender()}if(e.key==='ArrowLeft'&&i>0){sIdx[u.id]=i-1;rerender()}});
 document.addEventListener('input',e=>{const i=e.target.dataset?.qi;if(qr&&i!==undefined){qr.ans[i]=e.target.value.trim();if(!qr.ans[i])delete qr.ans[i];const a=$('#qa');if(a)a.textContent=Object.keys(qr.ans).length}});
 
 // ---------- events
@@ -367,7 +501,13 @@ document.addEventListener('click',async e=>{
  if(e.target.id==='tgl'){editing=!editing;return rerender()}
  const b=e.target.closest('[data-act]');if(!b)return;const d=b.dataset,u=U(d.u);
  if(d.act==='track'){st.track=d.t||null;st.doing='Chose a course';save();location.hash='home';return render()}
- if(d.act==='tab'){tab=d.tab;return rerender()}
+ if(d.act==='tab'){tab=d.tab;render();const tb=$('#uhead');if(tb)tb.scrollIntoView({block:'start'});return}
+ if(d.act==='sgo'){const i=+d.i,dk=deckOf(u);if(!dk||i<0||i>=dk.pages)return;sIdx[u.id]=i;if(tab!=='slides'||tabU!==u.id){tabU=u.id;tab='slides';if(location.hash!=='#unit-'+u.id){location.hash='unit-'+u.id;return}render();scrollTo(0,0);return}return rerender()}
+ if(d.act==='goto'){tabU=u.id;tab=d.k;sIdx[u.id]=null;if(location.hash==='#unit-'+u.id)render();else location.hash='unit-'+u.id;return}
+ if(d.act==='ppick'){const D=pdraft[u.id]=pdraft[u.id]||{m:{},f:{}};D.m[d.q]=+d.k;b.parentElement.querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel',o===b));return}
+ if(d.act==='psub'){const left=submitPractice(u,!!b.dataset.armed);if(left){b.dataset.armed=1;b.textContent=`${left} unanswered. Submit anyway?`;return}render();const h=$('#tabbody');if(h)h.scrollIntoView({block:'start'});return}
+ if(d.act==='pretry'){pretry[u.id]=1;pdraft[u.id]={m:{},f:{}};return rerender()}
+ if(d.act==='vmanual'){const g=P(u.id);g.vid=1;g.video=Date.now();touched(u);save();return rerender()}
  if(d.act==='mcq'){const w=rec(u.id);w.mcq=w.mcq||{};if(w.mcq[d.q])return;const q=u.mcq.find(x=>x.id===d.q);w.mcq[d.q]={pick:+d.k,ok:+d.k===q.c,at:Date.now()};save();return rerender()}
  if(d.act==='num'||d.act==='txt'){const el=document.getElementById(`in-${d.q}-${d.p}`);const raw=el.value.trim();if(!raw){msg('Write an answer first.');return}
   const p=u.frq.find(x=>x.id===d.q).parts.find(x=>x.id===d.p);const w=rec(u.id);w.frq=w.frq||{};w.frq[d.q]=w.frq[d.q]||{};
@@ -399,7 +539,7 @@ document.addEventListener('submit',async e=>{const f=e.target.closest('form[data
   const bad=parts.find(p=>p.kind==='num'&&!isFinite(parseFloat(p.a)));if(bad){msg('Each number part needs a correct number.');return}u.frq=[...(u.frq||[]),{id:uid(),t:g('t'),parts}];await putUnit(u);return}
  }catch(x){msg('Something went wrong saving that. Try again.')}finally{if(btn.isConnected)btn.disabled=false}});
 document.addEventListener('focusout',()=>{setTimeout(()=>{if(pending&&!document.activeElement?.matches('input,textarea,select'))rerender()},50)});
-window.addEventListener('hashchange',()=>{tab='lesson';render();scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 setInterval(()=>{if(route().v==='teacher'&&isT)loadRoster()},30e3);
 setInterval(()=>{if(saveOK&&document.visibilityState==='visible'&&st?.track)save()},120e3);
 
@@ -418,7 +558,8 @@ function authView(mode,note=''){booted=false;$('#nav').innerHTML='';$('#edt').in
  ${mode==='up'||mode==='newpw'?'<label for="a-pw2">Confirm password</label><input id="a-pw2" name="pw2" type="password" minlength="8" autocomplete="new-password" required>':''}
  <p style="margin-top:18px"><button class="btn coral" style="width:100%;justify-content:center">${{in:'Log in',up:'Create account',reset:'Send reset link',newpw:'Save new password'}[mode]}</button></p></form>
  <p class="small">${mode==='in'?'New here? <a href="#" data-am="up">Create an account</a> · <a href="#" data-am="reset">Forgot password?</a>':mode==='newpw'?'':'<a href="#" data-am="in">Back to log in</a>'}</p></div></div>`}
-document.addEventListener('click',e=>{const a=e.target.closest('[data-am]');if(a){e.preventDefault();authView(a.dataset.am)}
+document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o&&st){const uu=units.find(x=>x.id===o.dataset.open);if(uu&&!deckOf(uu)){P(uu.id).slidesOpened=Date.now();touched(uu);save();setTimeout(rerender,300)}}
+ const a=e.target.closest('[data-am]');if(a){e.preventDefault();authView(a.dataset.am)}
  if(e.target.id==='signout'){sb.auth.signOut().then(()=>{location.hash='';location.reload()})}});
 document.addEventListener('submit',async e=>{const f=e.target.closest('form[data-auth]');if(!f)return;e.preventDefault();
  const m=f.dataset.auth,fd=new FormData(f),g=n=>String(fd.get(n)||'').trim(),err=t=>{$('#aerr').textContent=t},b=f.querySelector('button');b.disabled=true;
@@ -437,7 +578,7 @@ async function boot(force){const{data:{session}}=await sb.auth.getSession();if(!
  if(error||!p){const why=error?(error.message||String(error)):'No profile row for this account. Run supabase/fix.sql in the SQL Editor.';$('#app').innerHTML='<p class="note">Couldn’t load your account. Reload the page to try again.</p><p class="note" style="opacity:.75;font-size:.85em">Details: '+esc(why)+'</p><p><button class="btn" id="bootout">Sign out</button></p>';const b=$('#bootout');if(b)b.onclick=async()=>{await sb.auth.signOut();location.reload()};booted=false;return}
  prof=p;myName=prof.full_name||'';isT=prof.role==='teacher';
  $('#who').innerHTML=`<span>${esc(myName||session.user.email)}</span> <button class="toggle" id="signout" style="border-color:var(--line);color:var(--mute)">Log out</button>`;
- const S=prof.state||{};st={...blank(),track:prof.track||null,doing:prof.doing||'',started:S.started||Date.now(),ws:S.ws||{},quizzes:S.quizzes||[]};saveOK=true;
+ const S=prof.state||{};st={...blank(),track:prof.track||null,doing:prof.doing||'',started:S.started||Date.now(),ws:S.ws||{},quizzes:S.quizzes||[],prog:S.prog||{}};saveOK=true;
  const{data:us,error:ue}=await sb.from('units').select('id,data');units=(us||[]).map(r=>({id:r.id,...r.data}));addDecks();uReady=true;
  if(/access_token|type=/.test(location.hash))history.replaceState(null,'',location.pathname);
  render();if(ue)msg('Couldn’t load units. Reload to try again.')}
