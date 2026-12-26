@@ -132,7 +132,9 @@ const QIC='<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4"/>';
 const MASTER=0.8,LIVE=5*60e3,TOL=0.02;
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const safeUrl=u=>{u=String(u||'').trim();return/^https:\/\//i.test(u)?u:''};
+const safeUrl=u=>{u=String(u||'').trim();if(/^slides\/[\w-]+\.(pptx|pdf)$/.test(u))return new URL(u,location.href).href;return/^https:\/\//i.test(u)?u:''};
+const DECKS=["ap-u3", "ap-u4", "ap-u5", "ap-u6", "ap-u7", "ap-u8", "ap2-u10", "ap2-u11", "ap2-u12", "ap2-u13", "ap2-u14", "ap2-u15", "ap2-u9", "ce-u10", "ce-u13", "ce-u8", "ce-u9", "cm-u1", "forces", "ib-a5", "ib-b1", "ib-b2", "ib-b3", "ib-c2", "ib-c3", "ib-c4", "ib-c5", "ib-d1", "ib-d3", "ib-e1", "ib-e2", "ib-e3", "ib-e4", "ib-e5", "kinematics"];
+function addDecks(){for(const u of units){if(!DECKS.includes(u.id))continue;u.slides=(u.slides||[]).filter(x=>x.id!=='deck');u.slides.unshift({id:'deck',title:(u.title||'Unit')+': lesson slides',url:'slides/'+u.id+'.pptx',pdf:'slides/'+u.id+'.pdf',builtin:true})}}
 const ico=(p,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const num=r=>parseFloat(String(r).replace(/,/g,'').replace(/\s*[x×*]\s*10\s*\^\s*/i,'e').replace(/\s+/g,''));
@@ -150,7 +152,7 @@ const myUnits=()=>units.slice().sort((a,b)=>ord(a)-ord(b)).filter(u=>isT&&editin
 let saving=false,dirty=false;
 async function save(){if(!saveOK||!st)return;if(saving){dirty=true;return}saving=true;try{st.lastActive=Date.now();const{error}=await sb.from('profiles').update({track:st.track,doing:st.doing||'',last_active:new Date().toISOString(),state:{started:st.started,ws:st.ws,quizzes:st.quizzes||[]}}).eq('id',me);if(error)throw error}catch(e){msg('Couldn’t save just now. It will try again with your next answer.')}saving=false;if(dirty){dirty=false;save()}}
 function msg(t){const n=$('#flash');if(n)n.textContent=t}
-async function putUnit(u){const o=clone(u);delete o.id;try{const{error}=await sb.from('units').upsert({id:u.id,data:o,updated_at:new Date().toISOString()});if(error)throw error;const i=units.findIndex(x=>x.id===u.id);if(i<0)units.push(clone(u));else units[i]=clone(u);rerender();return true}catch(e){msg('Couldn’t save that change. Check your connection and try again.');return false}}
+async function putUnit(u){const o=clone(u);delete o.id;if(o.slides)o.slides=o.slides.filter(x=>!x.builtin);try{const{error}=await sb.from('units').upsert({id:u.id,data:o,updated_at:new Date().toISOString()});if(error)throw error;const i=units.findIndex(x=>x.id===u.id);if(i<0)units.push(clone(u));else units[i]=clone(u);rerender();return true}catch(e){msg('Couldn’t save that change. Check your connection and try again.');return false}}
 
 // ---------- routing and chrome
 function route(){const h=location.hash.slice(1)||'home';return h.startsWith('unit-')?{v:'unit',id:h.slice(5)}:{v:h}}
@@ -217,12 +219,14 @@ function sectionHTML(k,u,compact){const items=u[k]||[];let out='';
  if(k==='frq')out=items.length?items.map((q,i)=>frqHTML(u,q,i)).join(''):'<div class="empty">No free-response questions yet.</div>';
  if(!compact&&(k==='mcq'||k==='frq')&&items.length)out+=`<p><button class="btn ghost sm" data-act="reset" data-u="${esc(u.id)}" data-k="${k}">Clear my ${k==='mcq'?'multiple-choice':'free-response'} answers and retry</button></p>`;
  return(editing?addForm(k,u):'')+out}
-function delBtn(u,k,id){return editing?`<button class="btn warn sm" data-act="del" data-u="${esc(u.id)}" data-k="${k}" data-id="${esc(id)}">Delete</button>`:''}
+function delBtn(u,k,id){if(id==='deck')return'';return editing?`<button class="btn warn sm" data-act="del" data-u="${esc(u.id)}" data-k="${k}" data-id="${esc(id)}">Delete</button>`:''}
 function mediaHTML(k,u,it){const url=safeUrl(it.url);const isFile=!!it.path||url.startsWith('/_blob/');const ytid=(url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([\w-]{11})/)||[])[1];const ct=it.type||'';
  let view='';if(ytid)view=`<div style="position:relative;padding-top:56.25%;margin-top:10px"><iframe src="https://www.youtube-nocookie.com/embed/${ytid}" title="${esc(it.title)}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:12px"></iframe></div>`;else if(isFile&&k==='videos')view=`<video controls preload="metadata" src="${esc(url)}"></video>`;else if(isFile&&ct.startsWith('image/'))view=`<img alt="${esc(it.title)}" src="${esc(url)}">`;
+ if(k==='slides'&&/\.pptx?(\?|$)/i.test(url)&&!/^https?:\/\/(localhost|127\.)/.test(url))view=`<div style="position:relative;padding-top:59%;margin-top:10px"><iframe src="https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(url)}" title="${esc(it.title)}" loading="lazy" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:12px;background:#eef2ff"></iframe></div>`;
+ const pdf=it.pdf?safeUrl(it.pdf):'';
  const yt=/youtu\.?be/i.test(url);
- return`<div class="card media"><div class="res"><span class="ic">${ico(SECT.find(s=>s.id===k).ic)}</span><div style="flex:1"><h3 style="margin:0">${esc(it.title)}</h3><span class="small mute">${isFile?(ct.includes('pdf')?'PDF slides':ct.includes('presentation')||/\.pptx?$/i.test(url)?'PowerPoint':k==='videos'?'Video':'File'):yt?'YouTube':'Link'}</span></div>${delBtn(u,k,it.id)}</div>
- ${view}${url&&!(isFile&&k==='videos')&&!ytid?`<p style="margin:12px 0 0"><a class="btn sm ghost" href="${esc(url)}" target="_blank" rel="noopener">${k==='videos'?'Watch':'Open slides'} ↗</a></p>`:''}</div>`}
+ return`<div class="card media"><div class="res"><span class="ic">${ico(SECT.find(s=>s.id===k).ic)}</span><div style="flex:1"><h3 style="margin:0">${esc(it.title)}</h3><span class="small mute">${isFile?(ct.includes('pdf')?'PDF slides':ct.includes('presentation')||/\.pptx?$/i.test(url)?'PowerPoint':k==='videos'?'Video':'File'):yt?'YouTube':/\.pptx?(\?|$)/i.test(url)?(it.builtin?'PowerPoint · 8 slides':'PowerPoint'):'Link'}</span></div>${delBtn(u,k,it.id)}</div>
+ ${view}${url&&!(isFile&&k==='videos')&&!ytid?`<p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm ghost" href="${esc(url)}" target="_blank" rel="noopener">${k==='videos'?'Watch ↗':/\.pptx?(\?|$)/i.test(url)?'Download PowerPoint':'Open slides ↗'}</a>${pdf?`<a class="btn sm ghost" href="${esc(pdf)}" target="_blank" rel="noopener">Open as PDF ↗</a>`:''}</p>`:''}</div>`}
 function mcqHTML(u,q,i){const r=st.ws?.[u.id]?.mcq?.[q.id];const done=!!r;
  const opts=(q.o||[]).map((o,k)=>{let cls='';if(done){if(k===q.c)cls='good';else if(k===r.pick)cls='bad'}return`<button class="opt ${cls}" data-act="mcq" data-u="${esc(u.id)}" data-q="${esc(q.id)}" data-k="${k}" ${done?'disabled':''}><span class="l">${LET[k]}</span><span>${esc(o)}</span></button>`}).join('');
  const fb=done?(r.ok?`<div class="fb ok"><b>Correct!</b> ${esc(q.ex)}</div>`:`<div class="fb bad"><b>Not quite.</b> The correct answer is ${LET[q.c]}: ${esc(q.o[q.c])}.\n${esc(q.ex)}</div>`):'';
@@ -406,7 +410,7 @@ async function boot(force){const{data:{session}}=await sb.auth.getSession();if(!
  prof=p;myName=prof.full_name||'';isT=prof.role==='teacher';
  $('#who').innerHTML=`<span>${esc(myName||session.user.email)}</span> <button class="toggle" id="signout" style="border-color:var(--line);color:var(--mute)">Log out</button>`;
  const S=prof.state||{};st={...blank(),track:prof.track||null,doing:prof.doing||'',started:S.started||Date.now(),ws:S.ws||{},quizzes:S.quizzes||[]};saveOK=true;
- const{data:us,error:ue}=await sb.from('units').select('id,data');units=(us||[]).map(r=>({id:r.id,...r.data}));uReady=true;
+ const{data:us,error:ue}=await sb.from('units').select('id,data');units=(us||[]).map(r=>({id:r.id,...r.data}));addDecks();uReady=true;
  if(/access_token|type=/.test(location.hash))history.replaceState(null,'',location.pathname);
  render();if(ue)msg('Couldn’t load units. Reload to try again.')}
 if(!C.url||!C.key||!window.supabase){$('#app').innerHTML='<p class="note">This site isn’t connected to its database yet. Put the Supabase project URL and anon key in config.js.</p>'}

@@ -1,0 +1,1 @@
+Slide decks in /slides are generated: `extra.py` holds each unit's goals, worked example, mistakes and check question; `build.js` (pptxgenjs) builds one 8-slide deck per unit from that plus the unit's lesson in supabase/seed.sql. PDFs are converted with LibreOffice.
