@@ -96,6 +96,9 @@ details summary{cursor:pointer;color:var(--co);font-weight:500;min-height:32px}
 .toggle.on{background:var(--coral);color:#fff}
 .authwrap{max-width:460px;margin:0 auto}.authcard label{display:block;font-weight:600;font-size:14px;margin:14px 0 4px}.authcard h2{margin-bottom:6px}
 .foot{font-size:13px;color:var(--mute);margin-top:44px;border-top:1px solid var(--line);padding-top:14px}
+.hp .tw{animation:hpTw 2.6s ease-in-out infinite}.hp .orb{animation:hpSpin 9s linear infinite}.hp .orb2{animation:none}.hp .pend{transform-box:view-box;transform-origin:0 0;animation:hpPend 2.4s ease-in-out infinite alternate}.hp .spin{animation:hpSpin 2.2s linear infinite}.hp .s2{animation-duration:2.8s}.hp .s3{animation-duration:3.4s;animation-direction:reverse}.hp .wave{animation:hpWave 2s linear infinite}.hp .fl{animation:hpFl 4s ease-in-out infinite alternate}.hp .f2{animation-delay:-1.3s}.hp .f3{animation-delay:-2.6s}
+@keyframes hpTw{50%{opacity:.25}}@keyframes hpSpin{to{transform:rotate(360deg)}}@keyframes hpPend{from{transform:rotate(-21deg)}to{transform:rotate(21deg)}}@keyframes hpWave{to{transform:translateX(80px)}}@keyframes hpFl{to{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.hp *{animation:none!important}}
 @media(prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}}
 @media(max-width:760px){.hero{grid-template-columns:1fr}}
 @media(max-width:700px){.top{justify-content:space-between;padding-block:8px}.top .who{display:flex;align-items:center;gap:8px;font-size:14px;margin-inline-start:auto}.top .who #who{display:flex;align-items:center;gap:8px}.top .who #who>span{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}nav.nav{order:3;flex:1 0 100%;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-inline:-4px}nav.nav::-webkit-scrollbar{display:none}nav.nav a{white-space:nowrap;padding:7px 11px;font-size:14px}}
@@ -170,17 +173,42 @@ function render(){if(!st)return;pending=false;chrome();const r=route();$('#hero'
 function pickTrack(){$('#app').innerHTML=`<h1>Which physics course are you taking?</h1><p class="mute">This sets which units you see. You can change it any time.</p>
  <div class="tracks">${TRACKS.map(t=>`<button class="track ${st.track===t.id?'on':''}" data-act="track" data-t="${t.id}"><b>${t.name}</b><span class="mute small">${t.sub}</span></button>`).join('')}</div>`}
 
-function heroPic(){return`<svg viewBox="0 0 460 280" role="img" aria-label="A ball launched in a curved path, with arrows showing its velocity">
- <path d="M30 250H440" stroke="#ffffff" stroke-opacity=".7" stroke-width="2"/>
- <path d="M40 248 Q215 -40 410 248" fill="none" stroke="#ffffff" stroke-opacity=".85" stroke-width="2.5" stroke-dasharray="3 9" stroke-linecap="round"/>
- ${[[40,248],[82,187],[132,137],[191,108],[250,108]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${5+i*.4}" fill="#ffffff" fill-opacity="${.25+i*.1}"/>`).join('')}
- <circle cx="410" cy="246" r="0"/>
- <g><circle cx="295" cy="127" r="18" fill="#ff6b4a"/><circle cx="289" cy="121" r="6" fill="#fff" fill-opacity=".45"/></g>
- <path d="M313 127h52" stroke="#7ef0c0" stroke-width="4" stroke-linecap="round"/><path d="M357 119l10 8-10 8" fill="none" stroke="#7ef0c0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
- <path d="M295 145v40" stroke="#ffd2c6" stroke-width="4" stroke-linecap="round"/><path d="M287 177l8 10 8-10" fill="none" stroke="#ffd2c6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
- <text x="374" y="133" fill="#7ef0c0" font-family="Outfit" font-size="18" font-weight="600">vₓ</text>
- <text x="306" y="190" fill="#ffd2c6" font-family="Outfit" font-size="18" font-weight="600">v<tspan font-size="13" dy="4">y</tspan></text>
- <text x="40" y="272" fill="#ffffff" fill-opacity=".8" font-family="Inter" font-size="13">launch</text></svg>`}
+function heroPic(){const st=[[24,30],[70,70],[150,22],[214,58],[300,18],[420,40],[440,130],[28,150],[190,150],[400,250],[60,258],[250,262]];return`<svg class="hp" viewBox="0 0 460 280" role="img" aria-label="A physics scene: a planet with an orbiting moon, a swinging pendulum, an atom, a travelling wave and key equations">
+ <defs>
+  <radialGradient id="hpPlanet" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffb199"/><stop offset=".55" stop-color="#ff6b4a"/><stop offset="1" stop-color="#c2412a"/></radialGradient>
+  <radialGradient id="hpGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffffff" stop-opacity=".28"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hpMoon" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#a9b8ff"/></radialGradient>
+ </defs>
+ ${st.map(([x,y],i)=>`<circle class="tw" style="animation-delay:${(i*.37)%2.6}s" cx="${x}" cy="${y}" r="${i%3?1.3:2}" fill="#fff"/>`).join('')}
+ <g transform="translate(228 132)">
+  <circle r="92" fill="url(#hpGlow)"/>
+  <ellipse rx="112" ry="40" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="2 7" stroke-linecap="round" transform="rotate(-14)"/>
+  <g transform="rotate(-14)"><circle r="9" fill="url(#hpMoon)"><animateMotion class="hpm" dur="8s" repeatCount="indefinite" path="M112 0 A112 40 0 1 1 -112 0 A112 40 0 1 1 112 0"/></circle></g>
+  <circle r="46" fill="url(#hpPlanet)"/>
+  <path d="M-44 -6 Q0 8 44 -10" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="5" stroke-linecap="round"/>
+  <path d="M-38 16 Q0 26 36 12" fill="none" stroke="#fff" stroke-opacity=".15" stroke-width="4" stroke-linecap="round"/>
+  <path d="M-60 -60 L-30 -30" stroke="#7ef0c0" stroke-width="0"/>
+ </g>
+ <g transform="translate(392 26)">
+  <path d="M-22 0H22" stroke="#fff" stroke-opacity=".8" stroke-width="3" stroke-linecap="round"/>
+  <path d="M0 0V84" stroke="#fff" stroke-opacity=".25" stroke-width="1" stroke-dasharray="3 4"/>
+  <path d="M-30 72 A84 84 0 0 0 30 72" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1" stroke-dasharray="2 5"/>
+  <g class="pend"><path d="M0 0V80" stroke="#fff" stroke-width="2"/><circle cy="84" r="11" fill="#ffd166"/><circle cx="-3.5" cy="80" r="3.5" fill="#fff" fill-opacity=".6"/></g>
+ </g>
+ <g transform="translate(62 70)">
+  <g transform="rotate(0)"><ellipse rx="40" ry="13" fill="none" stroke="#7ef0c0" stroke-opacity=".85" stroke-width="1.6"/><circle r="3.6" fill="#7ef0c0"><animateMotion dur="2.2s" repeatCount="indefinite" path="M40 0 A40 13 0 1 1 -40 0 A40 13 0 1 1 40 0"/></circle></g>
+  <g transform="rotate(60)"><ellipse rx="40" ry="13" fill="none" stroke="#7ef0c0" stroke-opacity=".85" stroke-width="1.6"/><circle r="3.6" fill="#7ef0c0"><animateMotion dur="2.8s" repeatCount="indefinite" path="M-40 0 A40 13 0 1 0 40 0 A40 13 0 1 0 -40 0"/></circle></g>
+  <g transform="rotate(-60)"><ellipse rx="40" ry="13" fill="none" stroke="#7ef0c0" stroke-opacity=".85" stroke-width="1.6"/><circle r="3.6" fill="#7ef0c0"><animateMotion dur="3.4s" repeatCount="indefinite" path="M40 0 A40 13 0 1 1 -40 0 A40 13 0 1 1 40 0"/></circle></g>
+  <circle r="6" fill="#ff6b4a"/>
+ </g>
+ <svg x="0" y="214" width="460" height="44" viewBox="0 0 460 44"><g class="wave"><path d="${Array.from({length:12},(_,i)=>`${i?'':'M-80 22 '}q20 -18 40 0 t40 0`).join(' ')}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.5" stroke-linecap="round"/></g></svg>
+ <g font-family="Outfit, sans-serif" font-weight="600" font-size="14">
+  <g class="fl"><rect x="16" y="150" width="92" height="28" rx="14" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".35"/><text x="62" y="169" text-anchor="middle" fill="#fff">F<tspan font-size="10" dy="3">net</tspan><tspan dy="-3"> = ma</tspan></text></g>
+  <g class="fl f2"><rect x="344" y="150" width="90" height="28" rx="14" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".35"/><text x="389" y="169" text-anchor="middle" fill="#fff">E = mc²</text></g>
+  <g class="fl f3"><rect x="300" y="196" width="78" height="26" rx="13" fill="#ff6b4a" fill-opacity=".9"/><text x="339" y="214" text-anchor="middle" fill="#fff" font-size="13">v = fλ</text></g>
+  <g class="fl f2"><rect x="120" y="22" width="92" height="26" rx="13" fill="#7ef0c0" fill-opacity=".92"/><text x="166" y="40" text-anchor="middle" fill="#14203f" font-size="13">T = 2π√(L/g)</text></g>
+ </g>
+</svg>`}
 
 function home(){const list=myUnits();let c=0,n=0,mast=0;for(const u of list){const t=tally(st.ws,u);c+=t.c;n+=t.n;if(t.n&&t.p>=MASTER)mast++}
  const pct=n?Math.round(c/n*100):0;
