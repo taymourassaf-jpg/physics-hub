@@ -286,7 +286,7 @@ async function putUnit(u){const o=clone(u);delete o.id;if(o.slides)o.slides=o.sl
 
 // ---------- routing and chrome
 function route(){const h=location.hash.slice(1)||'home';return h.startsWith('unit-')?{v:'unit',id:h.slice(5)}:{v:h}}
-function chrome(){const r=route();if(r.v.startsWith('student-'))r.v='teacher';const items=[['home','Home'],['slides','Slides'],['videos','Videos'],['practice','Practice'],['quiz','Quizzes']];if(isT)items.push(['teacher','Class']);
+function chrome(){const r=route();if(r.v.startsWith('student-'))r.v='teacher';const items=[['home','Home'],['slides','Slides'],['videos','Videos'],['practice','Practice'],['quiz','Quizzes']];if(isT||String(st?.track).startsWith('ap'))items.push(['exams','Past exams']);if(isT)items.push(['teacher','Class']);
  $('#nav').innerHTML=items.map(([h,l])=>`<a href="#${h}" class="${r.v===h?'on':''}">${l}</a>`).join('');
  $('#edt').innerHTML=isT&&r.v!=='teacher'?`<button class="toggle ${editing?'on':''}" id="tgl">${editing?'Done editing':'Add or edit content'}</button>`:''}
 function render(){if(!st)return;pending=false;chrome();const r=route();$('#hero').innerHTML='';
@@ -297,6 +297,7 @@ function render(){if(!st)return;pending=false;chrome();const r=route();$('#hero'
  if(r.v==='unit'){const u=units.find(x=>x.id===r.id);if(u)return unitPage(u)}
  if(['slides','videos','practice','mcq','frq'].includes(r.v))return pathPage(r.v==='mcq'||r.v==='frq'?'practice':r.v);
  if(r.v==='quiz')return quizPage();
+ if(r.v==='exams')return examsPage();
  home()}
 function pickTrack(){$('#app').innerHTML=`<h1>Which physics course are you taking?</h1><p class="mute">This sets which units you see. You can change it any time.</p>
  <div class="tracks">${TRACKS.map(t=>`<button class="track ${st.track===t.id?'on':''}" data-act="track" data-t="${t.id}"><b>${t.name}</b><span class="mute small">${t.sub}</span></button>`).join('')}</div>`}
@@ -456,6 +457,13 @@ function drawTeacher(){const now=Date.now(),live=roster.filter(r=>now-(r.lastAct
  <div class="card">${roster.length?`<table class="stack"><thead><tr><th>Student</th><th>Course</th><th>Last active</th><th>Progress</th><th>Latest quiz</th><th>Units</th></tr></thead><tbody>${rows}</tbody></table>`:'<p class="mute">No students yet. Once you share the hub and a student signs in and picks a course, they appear here.</p>'}</div>
  ${miss.length?`<h2 style="margin-top:28px">Most-missed multiple-choice questions</h2><div class="card"><table class="stack"><thead><tr><th>Question</th><th>Unit</th><th>Got it wrong</th></tr></thead><tbody>${miss.slice(0,6).map(m=>`<tr><td>${esc(m.q.t)}</td><td>${esc(m.u.title)}</td><td>${m.wr} of ${m.tr}</td></tr>`).join('')}</tbody></table></div>`:''}`}
 
+
+// ---------- past AP exams: links to College Board's own released questions (not copied here)
+const EXAMS=[['ap1','AP Physics 1: Algebra-Based','ap-physics-1'],['ap2','AP Physics 2: Algebra-Based','ap-physics-2'],['apcm','AP Physics C: Mechanics','ap-physics-c-mechanics'],['apce','AP Physics C: Electricity and Magnetism','ap-physics-c-electricity-and-magnetism']];
+function examsPage(){const mine=st?.track,L=[...EXAMS].sort((a,b)=>(b[0]===mine)-(a[0]===mine));
+ $('#app').innerHTML=`<h1>Past AP exams</h1><p class="mute" style="max-width:720px">College Board publishes the real free-response questions from recent AP exams, with the official scoring guidelines and sample student answers. They open on College Board’s site.</p>
+ <div class="grid">${L.map(([id,name,slug])=>`<div class="card unit"><div class="row"><h3 style="margin:0">${esc(name)}</h3>${id===mine?'<span class="tag">Your course</span>':''}</div><p class="small mute">Free-response questions, scoring guidelines and sample answers from recent exams</p><a class="btn sm ${id===mine?'':'ghost'}" href="https://apcentral.collegeboard.org/courses/${slug}/exam/past-exam-questions" target="_blank" rel="noopener">Open past exams ↗</a></div>`).join('')}</div>
+ <div class="card" style="margin-top:20px;max-width:720px"><h3 style="margin-top:0">How to practise with a past exam</h3><ol class="small" style="margin:0;padding-left:20px;line-height:1.7"><li>Download one year’s free-response questions.</li><li>Answer them on paper under time, without notes.</li><li>Mark your answers with that year’s scoring guidelines, point by point.</li><li>For any part you lost points on, go back to that unit here and redo its slides and practice.</li></ol><p class="small mute" style="margin:12px 0 0">Note: on College Board papers initial velocity may be written v₀ and net force ΣF. On this hub we write vᵢ and F_net.</p></div>`}
 
 // ---------- quizzes
 const grade=p=>p>=90?'A':p>=80?'B':p>=70?'C':p>=60?'D':'F';
