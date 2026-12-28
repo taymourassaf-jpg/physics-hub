@@ -32,6 +32,25 @@ a{color:var(--co)}
 .hero{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:center}
 .hero p{color:#dfe5ff;max-width:52ch}
 .hero .pic svg{width:100%;height:auto;display:block}
+.clock{font:500 13px Inter,sans-serif;color:var(--mute);background:var(--co2);border-radius:99px;padding:6px 12px;white-space:nowrap}@media(max-width:700px){.clock{order:9;width:100%;text-align:center;background:none;padding:0}}
+.brand{display:flex;flex-direction:column;line-height:1.05}.brand small{font:500 12px Inter,sans-serif;color:var(--mute);letter-spacing:.02em;margin-top:2px}
+.hero.land{grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);grid-template-areas:"txt card" "pic card";align-items:start;gap:18px 40px}
+.land .txt{grid-area:txt}.land .pic{grid-area:pic}.land .authslot{grid-area:card;align-self:center}
+.land h1{font-size:clamp(34px,5.2vw,58px);margin-bottom:.3em}.land .lead{font-size:18px;color:#e6eaff}
+.kicker{display:inline-block;font:600 13px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:#ffffff1f;border:1px solid #ffffff40;border-radius:99px;padding:5px 12px;margin-bottom:14px}
+.btn.big{font-size:17px;min-height:50px;padding-inline:24px;box-shadow:0 8px 24px #ff6b4a55}.btn.onband{background:transparent;border-color:#ffffffaa;color:#fff}
+.authslot .authcard{color:var(--ink);box-shadow:0 20px 50px #0b154a55;border:0}
+.hint{font-size:13px;color:#cdd5ff;margin:6px 0 0;text-align:center;max-width:none}
+.hp .pend,.hp .wv{cursor:grab;touch-action:none}.hp.live .pend,.hp.live .wave{animation:none}
+.cpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;margin:0 0 10px}.course{display:block;width:100%}.authslot .authcard p{color:var(--mute)}.hero .hint{max-width:none}
+.course{border-radius:18px;padding:22px;color:#fff;position:relative;overflow:hidden;cursor:pointer;transition:transform .2s,box-shadow .2s;border:0;text-align:start;font:inherit}
+.course:hover,.course:focus-visible{transform:translateY(-4px);box-shadow:0 16px 34px #14203f33}
+.course svg{width:84px;height:84px;display:block;margin-bottom:10px}.course h3{font-size:23px;margin:0 0 4px}.course p{margin:0 0 10px;color:#ffffffdd}
+.course ul{margin:0;padding-inline-start:18px;color:#fff}.course li{margin:3px 0}
+.course .go{display:inline-block;margin-top:14px;font-weight:600;border-bottom:2px solid #ffffff99}
+.c-gen{background:linear-gradient(140deg,#0f8f83,#16b08f)}.c-ap{background:linear-gradient(140deg,#2340d8,#4f68f0)}.c-ib{background:linear-gradient(140deg,#c8412a,#e8693f)}
+@media(max-width:860px){.hero.land{grid-template-columns:1fr;grid-template-areas:"txt" "card" "pic"}}
+@media(prefers-reduced-motion:reduce){.course{transition:none}.course:hover{transform:none}}
 .ring{display:flex;gap:16px;align-items:center;margin-top:18px}
 .ring b{font:700 34px Outfit,sans-serif}
 main{max-width:1180px;margin:0 auto;padding:clamp(22px,4vw,44px) max(4vw,16px) 80px}
@@ -124,8 +143,9 @@ details summary{cursor:pointer;color:var(--co);font-weight:500;min-height:32px}
 </head>
 <body>
 <header class="top">
-  <a class="logo" href="#home"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="3.2" fill="#ff6b4a"/><g fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="14" cy="14" rx="12" ry="5"/><ellipse cx="14" cy="14" rx="12" ry="5" transform="rotate(60 14 14)"/><ellipse cx="14" cy="14" rx="12" ry="5" transform="rotate(-60 14 14)"/></g></svg>Physics Hub</a>
+  <a class="logo" href="#home"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="3.2" fill="#ff6b4a"/><g fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="14" cy="14" rx="12" ry="5"/><ellipse cx="14" cy="14" rx="12" ry="5" transform="rotate(60 14 14)"/><ellipse cx="14" cy="14" rx="12" ry="5" transform="rotate(-60 14 14)"/></g></svg><span class="brand"><span>Physics Hub</span><small>Taymour Assaf</small></span></a>
   <nav class="nav" id="nav"></nav>
+  <time class="clock" id="clock" aria-live="off"></time>
   <span class="who"><span id="who">Signing you in…</span><span id="edt"></span></span>
 </header>
 <div id="hero"></div>
@@ -325,7 +345,7 @@ function heroPic(){const st=[[24,30],[70,70],[150,22],[214,58],[300,18],[420,40]
   <path d="M-22 0H22" stroke="#fff" stroke-opacity=".8" stroke-width="3" stroke-linecap="round"/>
   <path d="M0 0V84" stroke="#fff" stroke-opacity=".25" stroke-width="1" stroke-dasharray="3 4"/>
   <path d="M-30 72 A84 84 0 0 0 30 72" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1" stroke-dasharray="2 5"/>
-  <g class="pend"><path d="M0 0V80" stroke="#fff" stroke-width="2"/><circle cy="84" r="11" fill="#ffd166"/><circle cx="-3.5" cy="80" r="3.5" fill="#fff" fill-opacity=".6"/></g>
+  <g class="pend"><circle cy="84" r="24" fill="#fff" fill-opacity="0"/><path d="M0 0V80" stroke="#fff" stroke-width="2"/><circle cy="84" r="11" fill="#ffd166"/><circle cx="-3.5" cy="80" r="3.5" fill="#fff" fill-opacity=".6"/></g>
  </g>
  <g transform="translate(62 70)">
   <g transform="rotate(0)"><ellipse rx="40" ry="13" fill="none" stroke="#7ef0c0" stroke-opacity=".85" stroke-width="1.6"/><circle r="3.6" fill="#7ef0c0"><animateMotion dur="2.2s" repeatCount="indefinite" path="M40 0 A40 13 0 1 1 -40 0 A40 13 0 1 1 40 0"/></circle></g>
@@ -333,7 +353,7 @@ function heroPic(){const st=[[24,30],[70,70],[150,22],[214,58],[300,18],[420,40]
   <g transform="rotate(-60)"><ellipse rx="40" ry="13" fill="none" stroke="#7ef0c0" stroke-opacity=".85" stroke-width="1.6"/><circle r="3.6" fill="#7ef0c0"><animateMotion dur="3.4s" repeatCount="indefinite" path="M40 0 A40 13 0 1 1 -40 0 A40 13 0 1 1 40 0"/></circle></g>
   <circle r="6" fill="#ff6b4a"/>
  </g>
- <svg x="0" y="214" width="460" height="44" viewBox="0 0 460 44"><g class="wave"><path d="${Array.from({length:12},(_,i)=>`${i?'':'M-80 22 '}q20 -18 40 0 t40 0`).join(' ')}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.5" stroke-linecap="round"/></g></svg>
+ <svg class="wv" x="0" y="214" width="460" height="44" viewBox="0 0 460 44"><rect width="460" height="44" fill="#fff" fill-opacity="0"/><g class="wave"><path d="${Array.from({length:12},(_,i)=>`${i?'':'M-80 22 '}q20 -18 40 0 t40 0`).join(' ')}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.5" stroke-linecap="round"/></g></svg>
  <g font-family="Outfit, sans-serif" font-weight="600" font-size="14">
   <g class="fl"><rect x="16" y="150" width="92" height="28" rx="14" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".35"/><text x="62" y="169" text-anchor="middle" fill="#fff">F<tspan font-size="10" dy="3">net</tspan><tspan dy="-3"> = ma</tspan></text></g>
   <g class="fl f2"><rect x="344" y="150" width="90" height="28" rx="14" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".35"/><text x="389" y="169" text-anchor="middle" fill="#fff">E = mc²</text></g>
@@ -342,11 +362,21 @@ function heroPic(){const st=[[24,30],[70,70],[150,22],[214,58],[300,18],[420,40]
  </g>
 </svg>`}
 
+(function clock(){const c=document.getElementById('clock');if(!c)return;const d=new Date();c.dateTime=d.toISOString();c.textContent=d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});setTimeout(clock,(60-d.getSeconds())*1000+50)})();
+function heroLive(){const svg=document.querySelector('#hero svg.hp');if(!svg||matchMedia('(prefers-reduced-motion: reduce)').matches)return;svg.classList.add('live');
+ const pend=svg.querySelector('.pend'),wg=svg.querySelector('.wave'),wp=wg.querySelector('path');let th=21*Math.PI/180,om=0,drag=false,t0=performance.now();const W=2*Math.PI/4.8*2;
+ const pt=e=>{const m=svg.getScreenCTM().inverse(),q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return[q.x-392,q.y-26]};
+ pend.addEventListener('pointerdown',e=>{drag=true;pend.setPointerCapture(e.pointerId);pend.style.cursor='grabbing';e.preventDefault()});
+ pend.addEventListener('pointermove',e=>{if(!drag)return;const[x,y]=pt(e);th=Math.max(-1.4,Math.min(1.4,Math.atan2(-x,y)));om=0});
+ const up=()=>{drag=false;pend.style.cursor=''};pend.addEventListener('pointerup',up);pend.addEventListener('pointercancel',up);
+ const L=[80,56,40,112];let k=0,anim;const wave=()=>{const l=L[k],A=l*.22,n=Math.ceil(620/l)+1;wp.setAttribute('d',`M${-2*l} 22 `+Array.from({length:n},()=>`q${l/4} ${-A} ${l/2} 0 t${l/2} 0`).join(' '));anim&&anim.cancel();anim=wg.animate([{transform:'translateX(0)'},{transform:`translateX(${l}px)`}],{duration:l/40*1000,iterations:Infinity})};wave();
+ svg.querySelector('.wv').addEventListener('click',()=>{k=(k+1)%L.length;wave()});
+ const step=t=>{if(!document.contains(svg)){anim&&anim.cancel();return}const dt=Math.min(.05,(t-t0)/1000);t0=t;if(!drag){om+=-W*W*Math.sin(th)*dt;th+=om*dt}pend.setAttribute('transform',`rotate(${th*180/Math.PI})`);requestAnimationFrame(step)};requestAnimationFrame(step)}
 function home(){const list=myUnits(),act=list.filter(u=>steps(u).length);const pct=act.length?Math.round(act.reduce((a,u)=>a+upct(u),0)/act.length):0,mast=act.filter(u=>udone(u)).length;
  $('#hero').innerHTML=`<section class="band"><div class="hero"><div><p style="margin:0 0 6px;font-weight:600;color:#fff">${myName?'Welcome back, '+esc(myName.split(' ')[0]):'Welcome to Physics Hub'}</p><h1>${st.track?esc(trackName(st.track)):'All courses'}</h1>
  <p>Each unit: view the slides, watch the video, then submit the practice for marking and feedback.</p>
  <div class="ring"><svg width="74" height="74" viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="31" fill="none" stroke="#ffffff33" stroke-width="8"/><circle cx="37" cy="37" r="31" fill="none" stroke="#7ef0c0" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(pct/100*194.8).toFixed(1)} 300" transform="rotate(-90 37 37)"/></svg><div><b>${pct}%</b><div class="small" style="color:#dfe5ff">course progress · ${mast} of ${act.length} units completed</div></div></div>
- </div><div class="pic">${heroPic()}</div></div></section>`;
+ </div><div class="pic">${heroPic()}</div></div></section>`;heroLive();
   const tile=(h,ic,nm,sub)=>`<a class="tile" href="#${h}"><span class="ic">${ico(ic,26)}</span><span><b>${nm}</b><span class="small mute">${sub}</span></span></a>`;
   const tiles=`<div class="tiles">${tile('slides',SECT[0].ic,'1 · Slides','View every slide to unlock the video')}${tile('videos',SECT[1].ic,'2 · Videos','Unlock after the slides')}${tile('practice',SECT[2].ic,'3 · Practice','Submit for marking and feedback')}<a class="tile" href="#quiz"><span class="ic" style="background:light-dark(#fff4d6,#3a2f10);color:light-dark(#a86200,#ffc857)">${ico(QIC,26)}</span><span><b>Quizzes</b><span class="small mute">Timed tests · final grade and advice</span></span></a></div>`;
   const cards=list.map(u=>{const S=steps(u),p=upct(u),dn=udone(u),nx=nextStep(u);return`<div class="card unit"><div class="row"><h3 style="margin:0">${esc(tt(u))}</h3>${dn?'<span class="tag ok">Completed ✓</span>':p?'<span class="tag">In progress</span>':'<span class="tag">Not started</span>'}</div>
@@ -661,18 +691,26 @@ const C=window.HUB_CONFIG||{};
 const recovering=/type=recovery/.test(location.hash);
 let booted=false;
 function authView(mode,note=''){booted=false;$('#nav').innerHTML='';$('#edt').innerHTML='';$('#who').textContent='';
- $('#hero').innerHTML=`<section class="band"><div class="hero"><div><h1>Physics Hub</h1><p>Lessons, videos, practice with instant marking, and graded quizzes for General, AP and IB Physics.</p></div><div class="pic">${heroPic()}</div></div></section>`;
  const f={in:['Log in','Use the email and password you signed up with.'],up:['Create your account','Sign up with your email and choose a password (at least 8 characters).'],reset:['Reset your password','We’ll email you a link to set a new password.'],newpw:['Choose a new password','Type your new password twice.']}[mode];
- $('#app').innerHTML=`<div class="authwrap"><div class="card authcard"><h2>${f[0]}</h2><p class="mute">${f[1]}</p>${note?`<p class="note">${esc(note)}</p>`:''}<p id="aerr" class="small" role="alert" style="color:var(--bad);margin:0"></p>
+ const card=`<div class="card authcard"><h2>${f[0]}</h2><p class="mute">${f[1]}</p>${note?`<p class="note">${esc(note)}</p>`:''}<p id="aerr" class="small" role="alert" style="color:var(--bad);margin:0"></p>
  <form data-auth="${mode}">
  ${mode==='up'?'<label for="a-name">Full name</label><input id="a-name" name="name" autocomplete="name" required>':''}
  ${mode!=='newpw'?'<label for="a-email">Email</label><input id="a-email" name="email" type="email" autocomplete="email" required>':''}
  ${mode!=='reset'?`<label for="a-pw">Password</label><input id="a-pw" name="pw" type="password" minlength="8" autocomplete="${mode==='in'?'current-password':'new-password'}" required>`:''}
  ${mode==='up'||mode==='newpw'?'<label for="a-pw2">Confirm password</label><input id="a-pw2" name="pw2" type="password" minlength="8" autocomplete="new-password" required>':''}
  <p style="margin-top:18px"><button class="btn coral" style="width:100%;justify-content:center">${{in:'Log in',up:'Create account',reset:'Send reset link',newpw:'Save new password'}[mode]}</button></p></form>
- <p class="small">${mode==='in'?'New here? <a href="#" data-am="up">Create an account</a> · <a href="#" data-am="reset">Forgot password?</a>':mode==='newpw'?'':'<a href="#" data-am="in">Back to log in</a>'}</p></div></div>`}
+ <p class="small">${mode==='in'?'New here? <a href="#" data-am="up">Create an account</a> · <a href="#" data-am="reset">Forgot password?</a>':mode==='newpw'?'':'<a href="#" data-am="in">Back to log in</a>'}</p></div>`;
+ $('#hero').innerHTML=`<section class="band"><div class="hero land"><div class="txt"><span class="kicker">General · AP · IB Physics</span><h1>Master physics, one step at a time</h1><p class="lead">Slides, videos, practice with instant marking and timed quizzes. Your progress is saved as you go.</p><p><a href="#" class="btn coral big" data-start>Start learning</a> <a href="#" class="btn big onband" data-am="in" style="box-shadow:none">I have an account</a></p></div><div class="pic">${heroPic()}<p class="hint">Try it: drag the yellow pendulum, or tap the wave to change its wavelength.</p></div><div class="authslot">${card}</div></div></section>`;heroLive();
+ const CI={gen:'<svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="#ffffff26"/><path d="M14 60h56" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="22" y="40" width="22" height="20" rx="3" fill="#fff"/><path d="M46 50h18m-6-6 6 6-6 6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="30" r="5" fill="#ffd166"/></svg>',
+  ap:'<svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="#ffffff26"/><path d="M14 64 Q42 4 70 64" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="4 5" stroke-linecap="round"/><circle cx="42" cy="34" r="7" fill="#ffd166"/><path d="M42 34v14" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M38 44l4 5 4-5" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>',
+  ib:'<svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="#ffffff26"/><g fill="none" stroke="#fff" stroke-width="2.6"><ellipse cx="42" cy="42" rx="26" ry="9"/><ellipse cx="42" cy="42" rx="26" ry="9" transform="rotate(60 42 42)"/><ellipse cx="42" cy="42" rx="26" ry="9" transform="rotate(-60 42 42)"/></g><circle cx="42" cy="42" r="6" fill="#ffd166"/></svg>'};
+ const CC=[['gen','General Physics','Grades 9–12, algebra-based',['Slides and a video for every lesson','Worksheet practice: 40 MCQ + 40 FRQ per lesson, DOK 1–4','Instant marking with worked answers']],
+  ['ap','AP Physics','AP 1, AP 2, C: Mechanics, C: E&amp;M',['Units follow the College Board course outline','AP-style FRQs and an AP practice tab','Timed quizzes with a final grade']],
+  ['ib','IB Physics','Standard and Higher Level',['Topics A to E of the IB guide','Paper 1 and Paper 2 style practice','Feedback on every answer']]];
+ $('#app').innerHTML=`<h2 style="margin-bottom:6px">Choose your course</h2><p class="mute" style="margin-top:0">Each unit follows the same path: slides, video, practice, feedback.</p><div class="cpick">${CC.map(([k,t,sub,li])=>`<button type="button" class="course c-${k}" data-start>${CI[k]}<h3>${t}</h3><p>${sub}</p><ul>${li.map(x=>`<li>${x}</li>`).join('')}</ul><span class="go">Start learning →</span></button>`).join('')}</div>`}
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o&&st){const uu=units.find(x=>x.id===o.dataset.open);if(uu&&!deckOf(uu)){P(uu.id).slidesOpened=Date.now();touched(uu);save();setTimeout(rerender,300)}}
  const a=e.target.closest('[data-am]');if(a){e.preventDefault();authView(a.dataset.am)}
+ const sl=e.target.closest('[data-start]');if(sl&&!booted){e.preventDefault();if(!$('#a-name'))authView('up');const c=$('.authslot');c&&c.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});setTimeout(()=>$('#a-name')?.focus({preventScroll:true}),350)}
  if(e.target.id==='signout'){sb.auth.signOut().then(()=>{location.hash='';location.reload()})}});
 document.addEventListener('submit',async e=>{const f=e.target.closest('form[data-auth]');if(!f)return;e.preventDefault();
  const m=f.dataset.auth,fd=new FormData(f),g=n=>String(fd.get(n)||'').trim(),err=t=>{$('#aerr').textContent=t},b=f.querySelector('button');b.disabled=true;
