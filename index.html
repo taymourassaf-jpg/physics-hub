@@ -44,6 +44,10 @@ a{color:var(--co)}
 .convs{display:grid;gap:8px}.conv{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);text-decoration:none;color:var(--ink)}
 .conv:hover{border-color:var(--co)}.conv .av{width:38px;height:38px;border-radius:50%;background:var(--co2);color:var(--co);display:grid;place-items:center;font-weight:700;flex:none}
 .conv .mid{flex:1;min-width:0}.conv .mid div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute);font-size:14px}
+.sg h3{margin-top:26px;color:var(--co)}.sg li{margin:4px 0}.sghead{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}.sg .kick{margin:0;font-weight:600;color:var(--coral);text-transform:uppercase;letter-spacing:.05em;font-size:13px}
+.sgeqs{display:flex;flex-wrap:wrap;gap:8px}.sgeqs .eq{margin:0}.sgt{width:100%;border-collapse:collapse}.sgt th,.sgt td{border:1px solid var(--line);padding:8px 10px;text-align:start;vertical-align:top}.sgt th{background:var(--co2)}
+.sgbox{background:var(--co2);border-radius:12px;padding:12px 16px}.sgwarn li::marker{color:var(--coral)}.sgq details{margin:4px 0 10px}.sgq summary{cursor:pointer;color:var(--co);font-weight:600}.note.ok{background:#e7f8ef;border-color:#9fdcbc}
+@media print{.top,#hero,#uhead,.noprint,#flash,main>p.small,main>h1,main>p.mute{display:none!important}.sg{border:0;padding:0}.sgq details{display:block}.sgq details>*{display:block}body{background:#fff}}
 .brand{display:flex;flex-direction:column;line-height:1.05}.brand small{font:500 12px Inter,sans-serif;color:var(--mute);letter-spacing:.02em;margin-top:2px}
 .hero.land{grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);grid-template-areas:"txt card" "pic card";align-items:start;gap:18px 40px}
 .land .txt{grid-area:txt}.land .pic{grid-area:pic}.land .authslot{grid-area:card;align-self:center}
@@ -218,8 +222,8 @@ const canOpen=(u,k)=>isT||!stepOf(u,k)?.locked;
 function nextStep(u){const S=steps(u);return S.find(x=>!x.done)}
 function touched(u){const g=P(u.id);const t=Date.now();g.first=g.first||t;g.last=t;const d=deckOf(u);if(d&&!g.slidesAt&&(g.seen||[]).filter(i=>i<d.pages).length>=d.pages)g.slidesAt=t;if(udone(u)&&!g.done){g.done=Date.now();st.doing='Completed '+tt(u)}}
 function headHTML(u){const S=steps(u),p=upct(u),done=udone(u);
- const T=[...S.map((x,i)=>[x.k,`${i+1}. ${x.name}`,x]),['lesson','Lesson notes'],['quiz','Quiz']];
- return`${S.length?`<div class="card path"><div class="row"><div><b>Your progress</b> ${done?'<span class="tag ok">Module completed</span>':''}</div><b class="pp">${p}%</b></div><div class="bar ${done?'m':''}"><i style="width:${p}%"></i></div>
+ const T=[...S.map((x,i)=>[x.k,`${i+1}. ${x.name}`,x]),['guide','Study guide',{locked:S.length>0&&!done}],['lesson','Lesson notes'],['quiz','Quiz']];
+ return`${S.length?`<div class="card path"><div class="row"><div><b>Your progress</b> ${done?'<span class="tag ok">Module completed</span>':''}</div>${done&&tab!=='guide'?'<button class="btn sm coral" data-act="tab" data-tab="guide">Open your study guide</button>':''}<b class="pp">${p}%</b></div><div class="bar ${done?'m':''}"><i style="width:${p}%"></i></div>
  <ol class="steps">${S.map((x,i)=>`<li class="${x.state}"><button data-act="tab" data-tab="${x.k}" class="${tab===x.k?'cur':''}"><span class="sn">${x.done?'✓':x.locked?ico(LOCK,15):i+1}</span><span><b>${x.name}</b><span class="small">${x.done?'Completed':x.locked?'Locked':'In progress'} · ${esc(x.detail)}</span></span></button></li>`).join('')}</ol></div>`:''}
  <div class="tabs" role="tablist">${T.map(([k,l,x])=>`<button role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}" data-act="tab" data-tab="${k}">${x&&x.locked&&!isT?ico(LOCK,14)+' ':''}${l}${x&&x.done?' ✓':''}</button>`).join('')}</div>`}
 function refreshHead(u){const h=$('#uhead');if(h)h.innerHTML=headHTML(u)}
@@ -446,17 +450,40 @@ function home(){const list=myUnits(),act=list.filter(u=>steps(u).length);const p
 // ---------- unit page with tabs
 let tabU=null;
 function unitPage(u){if(tabU!==u.id){tabU=u.id;const n=nextStep(u),S=steps(u);tab=n?n.k:S.length?S[0].k:'lesson';sIdx[u.id]=null}
- const S=steps(u);if(!['lesson','quiz',...S.map(x=>x.k)].includes(tab))tab=S[0]?.k||'lesson';
+ const S=steps(u);if(!['lesson','quiz','guide',...S.map(x=>x.k)].includes(tab))tab=S[0]?.k||'lesson';
  if(st.doing!==tt(u)&&!/^(Slides|Watching|Watched|Submitted)/.test(st.doing||'')){st.doing=tt(u);save()}
  const d=deckOf(u);if(tab==='slides'&&d&&canOpen(u,'slides'))seeSlide(u,deckCur(u,d));
  const lockedNow=S.find(x=>x.k===tab)?.locked&&!isT;
  $('#app').innerHTML=`<p class="small"><a href="#home">← Home</a></p><h1 style="margin:0">${esc(tt(u))}</h1>
  <p class="mute">${esc(u.blurb)}</p><div id="uhead">${headHTML(u)}</div>
- <p id="flash" class="small" role="status"></p><div id="tabbody">${lockedNow?lockedHTML(u,tab):tab==='lesson'?lessonHTML(u):tab==='quiz'?unitQuizHTML(u):tab==='slides'?slidesStep(u):tab==='video'?videoStep(u):practiceStep(u)}</div>`;
+ <p id="flash" class="small" role="status"></p><div id="tabbody">${tab==='guide'?guideHTML(u):lockedNow?lockedHTML(u,tab):tab==='lesson'?lessonHTML(u):tab==='quiz'?unitQuizHTML(u):tab==='slides'?slidesStep(u):tab==='video'?videoStep(u):practiceStep(u)}</div>`;
  if(tab==='video'&&!lockedNow)mountVideo(u);else mountVideo({})}
 function lessonHTML(u){const body=String(u.lesson||'').split(/\n\s*\n/).filter(Boolean).map(p=>{let h=esc(p.trim()).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');return h.startsWith('= ')?`<div class="eq">${h.slice(2)}</div>`:`<p>${h.replace(/\n/g,'<br>')}</p>`}).join('');
  const links=(u.links||[]).filter(l=>safeUrl(l.url)).map(l=>`<a href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.title||l.url)}</a>`).join(' · ');
  return`${editing?unitForm(u):''}<div class="card lesson">${body||'<p class="mute">No lesson text yet.</p>'}${links?`<p class="small">${links}</p>`:''}</div>`}
+
+let SG=null,sgLoading=false;
+function sgLoad(){if(SG||sgLoading)return;sgLoading=true;fetch('studyguides.json?v=1').then(r=>r.json()).then(j=>{SG=j;if(tab==='guide')rerender()}).catch(()=>{sgLoading=false})}
+function guideHTML(u){const S=steps(u),done=udone(u);
+ if(S.length&&!done&&!isT)return`<div class="card"><h2>${ico(LOCK,20)} Study guide locked</h2><p>Finish every step of this unit to unlock its study guide. You are at <b>${upct(u)}%</b>.</p><p class="mute">The guide sums up the whole unit: key ideas, formulas, vocabulary, a worked example, common mistakes and a self-check.</p></div>`;
+ if(!SG){sgLoad();return'<p class="mute">Loading the study guide…</p>'}const g=SG[u.id];if(!g)return'<p class="mute">No study guide for this unit yet.</p>';
+ if(!isT){const pg=P(u.id);if(!pg.guideAt){pg.guideAt=Date.now();save()}}
+ const F=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+ const paras=String(u.lesson||'').split(/\n\s*\n/).map(p=>p.trim()).filter(p=>p&&!p.startsWith('= ')),eqs=String(u.lesson||'').split(/\n\s*\n/).filter(p=>p.startsWith('= ')).flatMap(p=>p.slice(2).split(/\s+·\s+/)).map(e=>e.trim()).filter(Boolean);
+ const Q=[...g.test,[g.chk.q,'ABCD'[g.chk.c]+'. '+g.chk.o[g.chk.c]+' — '+g.chk.why,g.chk.o]];
+ return`<article class="card sg"><div class="sghead"><div><p class="kick">Study guide${st.track?' · '+esc(trackName(st.track)):''}</p><h2>${esc(tt(u))}</h2><p class="mute">${esc(u.blurb||'')}</p></div><button class="btn ghost noprint" onclick="window.print()">Print or save as PDF</button></div>
+ ${done&&!isT?'<p class="note ok">Well done, you finished this unit! Keep this guide for revision.</p>':''}
+ <h3>Learning outcomes</h3><ul>${g.goals.map(x=>`<li>${F(x)}</li>`).join('')}</ul>
+ <h3>I know that…</h3><ul>${g.key.map(x=>`<li>${F(x)}</li>`).join('')}</ul>
+ ${eqs.length?`<h3>Key formulas</h3><div class="sgeqs">${eqs.map(e=>`<span class="eq">${esc(e)}</span>`).join('')}</div><p class="small mute">${esc(g.sym)}</p>`:''}
+ <h3>Key vocabulary</h3><table class="sgt"><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody>${g.terms.map(([a,b])=>`<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td></tr>`).join('')}</tbody></table>
+ ${paras.length?`<h3>Lesson summary</h3>${paras.map(p=>`<p>${F(p)}</p>`).join('')}`:''}
+ <h3>Worked example</h3><div class="sgbox"><p><b>${esc(g.ex.q)}</b></p><ol>${g.ex.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p><b>Answer:</b> ${esc(g.ex.ans)}</p></div>
+ <h3>Problem-solving steps</h3><ol>${g.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+ <h3>Common mistakes</h3><ul class="sgwarn">${g.mistakes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ <h3>Real-life connections</h3><ul>${g.real.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ <h3>Quick self-check</h3><ol class="sgq">${Q.map(([q,a,o])=>`<li><p>${esc(q)}</p>${o?`<p class="small">${o.map((x,i)=>'ABCD'[i]+'. '+esc(x)).join('<br>')}</p>`:''}<details><summary>Show answer</summary><p>${esc(a)}</p></details></li>`).join('')}</ol>
+ <p class="small mute">Study guide written for Physics Hub · Taymour Assaf</p></article>`}
 
 // ---------- sections (used on unit tabs and on the top-level section pages)
 function sectionPage(k){const s=SECT.find(x=>x.id===k),list=myUnits();
