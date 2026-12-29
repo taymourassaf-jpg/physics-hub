@@ -33,6 +33,15 @@ a{color:var(--co)}
 .hero p{color:#dfe5ff;max-width:52ch}
 .hero .pic svg{width:100%;height:auto;display:block}
 .clock{font:500 13px Inter,sans-serif;color:var(--mute);background:var(--co2);border-radius:99px;padding:6px 12px;white-space:nowrap}@media(max-width:700px){.clock{order:9;width:100%;text-align:center;background:none;padding:0}}
+.nb{display:inline-block;min-width:20px;padding:1px 6px;margin-inline-start:6px;border-radius:99px;background:var(--coral);color:#fff;font:600 12px Inter,sans-serif;text-align:center}
+.chatlog{display:flex;flex-direction:column;gap:10px;max-height:min(60vh,560px);overflow:auto;padding:16px;background:var(--bg,#f6f8ff);border:1px solid var(--line);border-radius:14px}
+.bub{max-width:78%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}
+.bub.mine{align-self:flex-end;background:var(--co);color:#fff;border-bottom-right-radius:5px}.bub.them{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:5px}
+.bub .tm{display:block;font-size:12px;opacity:.75;margin-top:4px}.chatday{align-self:center;font-size:12px;color:var(--mute)}
+.chatform{display:flex;gap:10px;align-items:flex-end;margin-top:12px}.chatform textarea{flex:1;min-height:70px;resize:vertical}
+.convs{display:grid;gap:8px}.conv{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);text-decoration:none;color:var(--ink)}
+.conv:hover{border-color:var(--co)}.conv .av{width:38px;height:38px;border-radius:50%;background:var(--co2);color:var(--co);display:grid;place-items:center;font-weight:700;flex:none}
+.conv .mid{flex:1;min-width:0}.conv .mid div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute);font-size:14px}
 .brand{display:flex;flex-direction:column;line-height:1.05}.brand small{font:500 12px Inter,sans-serif;color:var(--mute);letter-spacing:.02em;margin-top:2px}
 .hero.land{grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);grid-template-areas:"txt card" "pic card";align-items:start;gap:18px 40px}
 .land .txt{grid-area:txt}.land .pic{grid-area:pic}.land .authslot{grid-area:card;align-self:center}
@@ -306,12 +315,13 @@ async function putUnit(u){const o=clone(u);delete o.id;o.frq=[...(o.frq||[]),...
 
 // ---------- routing and chrome
 function route(){const h=location.hash.slice(1)||'home';return h.startsWith('unit-')?{v:'unit',id:h.slice(5)}:{v:h}}
-function chrome(){const r=route();if(r.v.startsWith('student-'))r.v='teacher';if(r.v.startsWith('ws-'))r.v='worksheets';const items=[['home','Home'],['slides','Slides'],['videos','Videos'],['practice','Practice'],['quiz','Quizzes']];if(isT||st?.track==='gen')items.push(['worksheets','Worksheet practice']);if(isT||String(st?.track).startsWith('ap'))items.push(['exams','AP practice']);if(isT||String(st?.track).startsWith('ib'))items.push(['ib','IB practice']);if(isT)items.push(['teacher','Class']);
- $('#nav').innerHTML=items.map(([h,l])=>`<a href="#${h}" class="${r.v===h?'on':''}">${l}</a>`).join('');
+function chrome(){const r=route();if(r.v.startsWith('student-'))r.v='teacher';if(r.v.startsWith('ws-'))r.v='worksheets';if(r.v.startsWith('chat-'))r.v='chat';const items=[['home','Home'],['slides','Slides'],['videos','Videos'],['practice','Practice'],['quiz','Quizzes']];if(isT||st?.track==='gen')items.push(['worksheets','Worksheet practice']);if(isT||String(st?.track).startsWith('ap'))items.push(['exams','AP practice']);if(isT||String(st?.track).startsWith('ib'))items.push(['ib','IB practice']);items.push(['chat',isT?'Messages':'Ask the teacher']);if(isT)items.push(['teacher','Class']);
+ $('#nav').innerHTML=items.map(([h,l])=>`<a href="#${h}" class="${r.v===h?'on':''}">${l}${h==='chat'&&msgUnread?`<span class="nb" aria-label="${msgUnread} unread">${msgUnread}</span>`:''}</a>`).join('');
  $('#edt').innerHTML=isT&&r.v!=='teacher'?`<button class="toggle ${editing?'on':''}" id="tgl">${editing?'Done editing':'Add or edit content'}</button>`:''}
 function render(){if(!st)return;pending=false;chrome();const r=route();$('#hero').innerHTML='';
  if(r.v==='teacher'&&isT)return teacher();
  if(r.v.startsWith('student-')&&isT){drawStudent(r.v.slice(8));return loadRoster()}
+ if(r.v==='chat'||r.v.startsWith('chat-'))return chatPage(r.v.slice(5)||null);
  if(!st.track&&!isT||r.v==='track')return pickTrack();
  if(!uReady){$('#app').innerHTML='<p class="mute">Loading units…</p>';return}
  if(r.v==='unit'){const u=units.find(x=>x.id===r.id);if(u)return unitPage(u)}
@@ -362,7 +372,39 @@ function heroPic(){const st=[[24,30],[70,70],[150,22],[214,58],[300,18],[420,40]
  </g>
 </svg>`}
 
-(function clock(){const c=document.getElementById('clock');if(!c)return;const d=new Date();c.dateTime=d.toISOString();c.textContent=d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});setTimeout(clock,(60-d.getSeconds())*1000+50)})();
+(function clock(){const c=document.getElementById('clock');if(!c)return;const d=new Date();c.dateTime=d.toISOString();c.textContent=d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'})+' · '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});setTimeout(clock,(60-d.getSeconds())*1000+50)})();
+let msgs=[],msgUnread=0,msgOK=true,msgDraft={},msgSending=false;
+const chatSid=id=>isT?id:me;
+async function msgLoad(){if(!sb||!me)return;let q=sb.from('messages').select('id,student,sender,body,created_at,read_at').order('created_at',{ascending:false}).limit(2000);if(!isT)q=q.eq('student',me);
+ const{data,error}=await q;if(error){msgOK=false;return}msgOK=true;const old=msgs.length+':'+msgUnread;msgs=(data||[]).reverse();msgUnread=msgs.filter(m=>m.sender!==me&&!m.read_at).length;
+ if(old!==msgs.length+':'+msgUnread){if(st)chrome();const r=route();if(r.v==='chat'&&isT&&$('.convs'))chatPage(null);else if((r.v==='chat'||r.v.startsWith('chat-'))&&$('#chatlog'))chatLog(r.v.slice(5)||null)}}
+async function msgRead(sid){const ids=msgs.filter(m=>m.student===sid&&m.sender!==me&&!m.read_at);if(!ids.length)return;const t=new Date().toISOString();ids.forEach(m=>m.read_at=t);msgUnread=msgs.filter(m=>m.sender!==me&&!m.read_at).length;chrome();
+ await sb.from('messages').update({read_at:t}).eq('student',sid).neq('sender',me).is('read_at',null)}
+function chatName(sid){return names?.[sid]?.name||roster.find(x=>x.id===sid)?.name||'Student'}
+function chatLog(id){const sid=chatSid(id),box=$('#chatlog');if(!box)return;const L=msgs.filter(m=>m.student===sid);let day='';
+ box.innerHTML=L.length?L.map(m=>{const d=new Date(m.created_at),k=d.toDateString(),mine=m.sender===me;const h=k!==day?`<div class="chatday">${d.toLocaleDateString([], {weekday:'long',day:'numeric',month:'long'})}</div>`:'';day=k;
+  return h+`<div class="bub ${mine?'mine':'them'}">${esc(m.body)}<span class="tm">${mine?'You':isT?esc(chatName(sid).split(' ')[0]):'Teacher'} · ${d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}${mine&&m.read_at?' · Seen':''}</span></div>`}).join('')
+  :`<p class="mute" style="margin:auto;text-align:center">${isT?'No messages with this student yet. Write the first one below.':'No messages yet. Ask a question about any lesson, video or practice question, and your teacher will reply here.'}</p>`;
+ box.scrollTop=box.scrollHeight;if(document.visibilityState==='visible')msgRead(sid)}
+function chatPage(id){if(isT&&!chatPage.r){chatPage.r=1;loadRoster().then(()=>{const r=route();if(r.v==='chat'||r.v.startsWith('chat-'))chatPage(r.v.slice(5)||null)})}
+ const warn=msgOK?'':'<p class="note">Messages aren’t set up in the database yet. Run supabase/messages.sql in the Supabase SQL Editor.</p>';
+ if(isT&&!id){const by={};for(const m of msgs)(by[m.student]||(by[m.student]=[])).push(m);const ks=Object.keys(by).sort((a,b)=>by[b].at(-1).created_at.localeCompare(by[a].at(-1).created_at));
+  const studs=roster.filter(x=>x.role!=='teacher').sort((a,b)=>(names?.[a.id]?.name||'').localeCompare(names?.[b.id]?.name||''));
+  $('#app').innerHTML=`<h1>Messages</h1><p class="mute">Private conversations with your students. Each student sees only their own conversation with you.</p>${warn}
+  <p><label for="newchat" class="small" style="font-weight:600">Message a student</label><br><select id="newchat" style="max-width:360px"><option value="">Choose a student…</option>${studs.map(x=>`<option value="${esc(x.id)}">${esc(chatName(x.id))}</option>`).join('')}</select></p>
+  <div class="convs">${ks.length?ks.map(k=>{const L=by[k],last=L.at(-1),n=L.filter(m=>m.sender!==me&&!m.read_at).length,nm=chatName(k);return`<a class="conv" href="#chat-${esc(k)}"><span class="av">${esc(nm[0]||'?')}</span><span class="mid"><b>${esc(nm)}</b><div>${last.sender===me?'You: ':''}${esc(last.body)}</div></span><span class="small mute">${when(last.created_at)}</span>${n?`<span class="nb">${n}</span>`:''}</a>`}).join(''):'<p class="mute">No messages yet. When a student writes to you, the conversation appears here.</p>'}</div>`;return}
+ const sid=chatSid(id);
+ $('#app').innerHTML=`${isT?'<p><a href="#chat">← All messages</a></p>':''}<h1>${isT?esc(chatName(sid)):'Ask the teacher'}</h1><p class="mute">${isT?`<a href="#student-${esc(sid)}">View this student’s record</a>`:'Stuck on something? Send your teacher a question or ask for an explanation. Only you and your teacher can see this conversation.'}</p>${warn}
+ <div id="chatlog" class="chatlog" aria-live="polite"></div>
+ <form class="chatform" data-chat="${esc(id||'')}"><textarea id="chatin" maxlength="4000" placeholder="${isT?'Write a reply…':'Type your question…'}" aria-label="Message">${esc(msgDraft[sid]||'')}</textarea><button class="btn">Send</button></form>
+ <p class="small mute" style="margin-top:6px">Press Ctrl+Enter to send.</p><p id="flash" class="small" role="status" style="color:var(--bad)"></p>`;chatLog(id)}
+document.addEventListener('submit',async e=>{const f=e.target.closest('form[data-chat]');if(!f)return;e.preventDefault();if(msgSending)return;const id=f.dataset.chat||null,sid=chatSid(id),ta=$('#chatin'),body=ta.value.trim();if(!body)return;
+ msgSending=true;const b=f.querySelector('button');b.disabled=true;const{error}=await sb.from('messages').insert({student:sid,body});msgSending=false;b.disabled=false;
+ if(error){msg('Couldn’t send your message. '+(error.message||''));return}ta.value='';delete msgDraft[sid];await msgLoad();chatLog(id);$('#chatin')?.focus()});
+document.addEventListener('input',e=>{if(e.target.id==='chatin'){const r=route();msgDraft[chatSid(r.v.slice(5)||null)]=e.target.value}});
+document.addEventListener('keydown',e=>{if(e.target.id==='chatin'&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();e.target.form.requestSubmit()}});
+document.addEventListener('change',e=>{if(e.target.id==='newchat'&&e.target.value)location.hash='chat-'+e.target.value});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&booted){msgLoad();const r=route();if(r.v==='chat'&&!isT||r.v.startsWith('chat-'))msgRead(chatSid(r.v.slice(5)||null))}});
 function heroLive(){const svg=document.querySelector('#hero svg.hp');if(!svg||matchMedia('(prefers-reduced-motion: reduce)').matches)return;svg.classList.add('live');
  const pend=svg.querySelector('.pend'),wg=svg.querySelector('.wave'),wp=wg.querySelector('path');let th=21*Math.PI/180,om=0,drag=false,t0=performance.now();const W=2*Math.PI/4.8*2;
  const pt=e=>{const m=svg.getScreenCTM().inverse(),q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return[q.x-392,q.y-26]};
@@ -461,7 +503,7 @@ function teacher(){drawTeacher();loadRoster()}
 const when=t=>t?new Date(t).toLocaleString([], {weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'–';
 const dur=ms=>{const m=Math.round(ms/6e4);return m<1?'under 1 min':m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min'};
 function drawStudent(id){const r=roster.find(x=>x.id===id);if(!r){$('#app').innerHTML=`<p><a href="#teacher">← All students</a></p><p class="mute">${roster.length?'This student wasn’t found.':'Loading…'}</p>`;return}
- const now=Date.now(),on=now-(r.lastActive||0)<LIVE,nm=names?.[r.id]?.name||'Student',ss=(r.sess||[]).slice().reverse();
+ const now=Date.now(),on=now-(r.lastActive||0)<LIVE,nm=names?.[r.id]?.name||'Student',ss=(r.sess||[]).slice().reverse();setTimeout(()=>{const a=$('#app a[href="#teacher"]');if(a&&!$('#msgstu'))a.insertAdjacentHTML('afterend',` · <a id="msgstu" href="#chat-${esc(r.id)}">Message this student</a>`)},0);
  const tot=(r.sess||[]).reduce((a,x)=>a+Math.max(0,(x.last||x.in)-x.in),0),wk=(r.sess||[]).filter(x=>now-x.in<7*864e5).length;
  const us=units.filter(u=>(u.tracks||[]).includes(r.track)).sort((x,y)=>(x.orders?.[r.track]??x.order??0)-(y.orders?.[r.track]??y.order??0)).filter(u=>steps(u,r).length);
  const op=us.length?Math.round(us.reduce((a,u)=>a+upct(u,r),0)/us.length):0,nd=us.filter(u=>udone(u,r)).length;
@@ -733,7 +775,8 @@ async function boot(force){const{data:{session}}=await sb.auth.getSession();if(!
  {const t=Date.now(),l=st.sess.at(-1);if(l&&t-(l.last||l.in)<15*6e4)l.last=t;else st.sess.push({in:t,last:t});if(!isT)save()}
  const{data:us,error:ue}=await sb.from('units').select('id,data');units=(us||[]).map(r=>({id:r.id,...r.data}));for(const u of units){const f=u.frq||[];u.exam=f.filter(q=>/^x/.test(q.id));u.frq=f.filter(q=>!/^x/.test(q.id))}addDecks();uReady=true;
  if(/access_token|type=/.test(location.hash))history.replaceState(null,'',location.pathname);
- render();if(ue)msg('Couldn’t load units. Reload to try again.')}
+ render();if(ue)msg('Couldn’t load units. Reload to try again.');
+ msgLoad();setInterval(()=>{if(document.visibilityState==='visible')msgLoad()},20000)}
 if(!C.url||!C.key||!window.supabase){$('#app').innerHTML='<p class="note">This site isn’t connected to its database yet. Put the Supabase project URL and anon key in config.js.</p>'}
 else{sb=supabase.createClient(C.url,C.key);
  sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')setTimeout(()=>authView('newpw'),0);if(ev==='SIGNED_OUT')setTimeout(()=>authView('in'),0)});
