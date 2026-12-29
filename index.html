@@ -22,7 +22,7 @@ h1{font-size:clamp(32px,5vw,50px)}h2{font-size:26px}h3{font-size:19px;font-weigh
 a{color:var(--co)}
 .top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px max(4vw,16px);background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 .logo{font:700 21px Outfit,sans-serif;display:flex;gap:9px;align-items:center;color:var(--ink);text-decoration:none}
-.nav{display:flex;flex-wrap:wrap;gap:4px;flex:1}
+.nav{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 640px;order:3}@media(min-width:1500px){.nav{order:0;flex-basis:0}}
 .nav a{padding:8px 12px;border-radius:9px;text-decoration:none;color:var(--mute);font-weight:500;font-size:15px}
 .nav a.on{background:var(--co2);color:var(--co)}
 .who{font-size:14px;color:var(--mute);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -38,6 +38,8 @@ a{color:var(--co)}
 .bub{max-width:78%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}
 .bub.mine{align-self:flex-end;background:var(--co);color:#fff;border-bottom-right-radius:5px}.bub.them{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:5px}
 .bub .tm{display:block;font-size:12px;opacity:.75;margin-top:4px}.chatday{align-self:center;font-size:12px;color:var(--mute)}
+.chatimg{display:block;max-width:min(320px,100%);max-height:320px;border-radius:10px;margin:2px 0 6px;background:#0001}.picchip{display:inline-flex;gap:10px;align-items:center;margin-top:10px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}.picchip img{height:64px;border-radius:8px}
+@media(max-width:600px){.chatform{flex-wrap:wrap}.chatform textarea{flex-basis:100%}}
 .chatform{display:flex;gap:10px;align-items:flex-end;margin-top:12px}.chatform textarea{flex:1;min-height:70px;resize:vertical}
 .convs{display:grid;gap:8px}.conv{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);text-decoration:none;color:var(--ink)}
 .conv:hover{border-color:var(--co)}.conv .av{width:38px;height:38px;border-radius:50%;background:var(--co2);color:var(--co);display:grid;place-items:center;font-weight:700;flex:none}
@@ -373,9 +375,14 @@ function heroPic(){const st=[[24,30],[70,70],[150,22],[214,58],[300,18],[420,40]
 </svg>`}
 
 (function clock(){const c=document.getElementById('clock');if(!c)return;const d=new Date();c.dateTime=d.toISOString();c.textContent=d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'})+' · '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});setTimeout(clock,(60-d.getSeconds())*1000+50)})();
-let msgs=[],msgUnread=0,msgOK=true,msgDraft={},msgSending=false;
+let msgs=[],msgUnread=0,msgOK=true,msgDraft={},msgSending=false,chatPic=null;const picUrl={};
+async function picFix(){for(const im of document.querySelectorAll('img.chatimg:not([src])')){const pth=im.dataset.path;let c=picUrl[pth];if(!c||c.t<Date.now()){const{data}=await sb.storage.from('chat').createSignedUrl(pth,3600);if(!data)continue;c=picUrl[pth]={u:data.signedUrl,t:Date.now()+50*6e4}}im.src=c.u;im.closest('a').href=c.u}}
+async function picPrep(f){if(!f||!/^image\//.test(f.type)){msg('Choose a picture file (JPG, PNG or similar).');return}
+ try{const bm=await createImageBitmap(f),k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));if(!blob||blob.size>5e6){msg('That picture is too large. Try a smaller one.');return}if(chatPic)URL.revokeObjectURL(chatPic.url);chatPic={blob,url:URL.createObjectURL(blob)};picShow()}catch(e){msg('Couldn’t read that picture. Try a JPG or PNG.')}}
+function picShow(){const b=$('#picprev');if(b)b.innerHTML=chatPic?`<span class="picchip"><img src="${chatPic.url}" alt="Picture to send"><button type="button" class="btn sm ghost" id="picdel">Remove</button></span>`:''}
 const chatSid=id=>isT?id:me;
-async function msgLoad(){if(!sb||!me)return;let q=sb.from('messages').select('id,student,sender,body,created_at,read_at').order('created_at',{ascending:false}).limit(2000);if(!isT)q=q.eq('student',me);
+async function msgLoad(){if(!sb||!me)return;let q=sb.from('messages').select('*').order('created_at',{ascending:false}).limit(2000);if(!isT)q=q.eq('student',me);
  const{data,error}=await q;if(error){msgOK=false;return}msgOK=true;const old=msgs.length+':'+msgUnread;msgs=(data||[]).reverse();msgUnread=msgs.filter(m=>m.sender!==me&&!m.read_at).length;
  if(old!==msgs.length+':'+msgUnread){if(st)chrome();const r=route();if(r.v==='chat'&&isT&&$('.convs'))chatPage(null);else if((r.v==='chat'||r.v.startsWith('chat-'))&&$('#chatlog'))chatLog(r.v.slice(5)||null)}}
 async function msgRead(sid){const ids=msgs.filter(m=>m.student===sid&&m.sender!==me&&!m.read_at);if(!ids.length)return;const t=new Date().toISOString();ids.forEach(m=>m.read_at=t);msgUnread=msgs.filter(m=>m.sender!==me&&!m.read_at).length;chrome();
@@ -383,26 +390,31 @@ async function msgRead(sid){const ids=msgs.filter(m=>m.student===sid&&m.sender!=
 function chatName(sid){return names?.[sid]?.name||roster.find(x=>x.id===sid)?.name||'Student'}
 function chatLog(id){const sid=chatSid(id),box=$('#chatlog');if(!box)return;const L=msgs.filter(m=>m.student===sid);let day='';
  box.innerHTML=L.length?L.map(m=>{const d=new Date(m.created_at),k=d.toDateString(),mine=m.sender===me;const h=k!==day?`<div class="chatday">${d.toLocaleDateString([], {weekday:'long',day:'numeric',month:'long'})}</div>`:'';day=k;
-  return h+`<div class="bub ${mine?'mine':'them'}">${esc(m.body)}<span class="tm">${mine?'You':isT?esc(chatName(sid).split(' ')[0]):'Teacher'} · ${d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}${mine&&m.read_at?' · Seen':''}</span></div>`}).join('')
+  return h+`<div class="bub ${mine?'mine':'them'}">${m.image?`<a target="_blank" rel="noopener" class="piclink"><img class="chatimg" data-path="${esc(m.image)}" alt="Picture sent by ${mine?'you':isT?esc(chatName(sid)):'your teacher'}"></a>`:''}${esc(m.body)}<span class="tm">${mine?'You':isT?esc(chatName(sid).split(' ')[0]):'Teacher'} · ${d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}${mine&&m.read_at?' · Seen':''}</span></div>`}).join('')
   :`<p class="mute" style="margin:auto;text-align:center">${isT?'No messages with this student yet. Write the first one below.':'No messages yet. Ask a question about any lesson, video or practice question, and your teacher will reply here.'}</p>`;
- box.scrollTop=box.scrollHeight;if(document.visibilityState==='visible')msgRead(sid)}
+ box.scrollTop=box.scrollHeight;picFix().then(()=>{box.scrollTop=box.scrollHeight;box.querySelectorAll('img.chatimg').forEach(i=>i.complete||i.addEventListener('load',()=>box.scrollTop=box.scrollHeight,{once:true}))});if(document.visibilityState==='visible')msgRead(sid)}
 function chatPage(id){if(isT&&!chatPage.r){chatPage.r=1;loadRoster().then(()=>{const r=route();if(r.v==='chat'||r.v.startsWith('chat-'))chatPage(r.v.slice(5)||null)})}
  const warn=msgOK?'':'<p class="note">Messages aren’t set up in the database yet. Run supabase/messages.sql in the Supabase SQL Editor.</p>';
  if(isT&&!id){const by={};for(const m of msgs)(by[m.student]||(by[m.student]=[])).push(m);const ks=Object.keys(by).sort((a,b)=>by[b].at(-1).created_at.localeCompare(by[a].at(-1).created_at));
   const studs=roster.filter(x=>x.role!=='teacher').sort((a,b)=>(names?.[a.id]?.name||'').localeCompare(names?.[b.id]?.name||''));
   $('#app').innerHTML=`<h1>Messages</h1><p class="mute">Private conversations with your students. Each student sees only their own conversation with you.</p>${warn}
   <p><label for="newchat" class="small" style="font-weight:600">Message a student</label><br><select id="newchat" style="max-width:360px"><option value="">Choose a student…</option>${studs.map(x=>`<option value="${esc(x.id)}">${esc(chatName(x.id))}</option>`).join('')}</select></p>
-  <div class="convs">${ks.length?ks.map(k=>{const L=by[k],last=L.at(-1),n=L.filter(m=>m.sender!==me&&!m.read_at).length,nm=chatName(k);return`<a class="conv" href="#chat-${esc(k)}"><span class="av">${esc(nm[0]||'?')}</span><span class="mid"><b>${esc(nm)}</b><div>${last.sender===me?'You: ':''}${esc(last.body)}</div></span><span class="small mute">${when(last.created_at)}</span>${n?`<span class="nb">${n}</span>`:''}</a>`}).join(''):'<p class="mute">No messages yet. When a student writes to you, the conversation appears here.</p>'}</div>`;return}
- const sid=chatSid(id);
+  <div class="convs">${ks.length?ks.map(k=>{const L=by[k],last=L.at(-1),n=L.filter(m=>m.sender!==me&&!m.read_at).length,nm=chatName(k);return`<a class="conv" href="#chat-${esc(k)}"><span class="av">${esc(nm[0]||'?')}</span><span class="mid"><b>${esc(nm)}</b><div>${last.sender===me?'You: ':''}${esc(last.body||'📷 Picture')}</div></span><span class="small mute">${when(last.created_at)}</span>${n?`<span class="nb">${n}</span>`:''}</a>`}).join(''):'<p class="mute">No messages yet. When a student writes to you, the conversation appears here.</p>'}</div>`;return}
+ const sid=chatSid(id);if(chatPage.sid!==sid&&chatPic){URL.revokeObjectURL(chatPic.url);chatPic=null}chatPage.sid=sid;
  $('#app').innerHTML=`${isT?'<p><a href="#chat">← All messages</a></p>':''}<h1>${isT?esc(chatName(sid)):'Ask the teacher'}</h1><p class="mute">${isT?`<a href="#student-${esc(sid)}">View this student’s record</a>`:'Stuck on something? Send your teacher a question or ask for an explanation. Only you and your teacher can see this conversation.'}</p>${warn}
  <div id="chatlog" class="chatlog" aria-live="polite"></div>
- <form class="chatform" data-chat="${esc(id||'')}"><textarea id="chatin" maxlength="4000" placeholder="${isT?'Write a reply…':'Type your question…'}" aria-label="Message">${esc(msgDraft[sid]||'')}</textarea><button class="btn">Send</button></form>
- <p class="small mute" style="margin-top:6px">Press Ctrl+Enter to send.</p><p id="flash" class="small" role="status" style="color:var(--bad)"></p>`;chatLog(id)}
-document.addEventListener('submit',async e=>{const f=e.target.closest('form[data-chat]');if(!f)return;e.preventDefault();if(msgSending)return;const id=f.dataset.chat||null,sid=chatSid(id),ta=$('#chatin'),body=ta.value.trim();if(!body)return;
- msgSending=true;const b=f.querySelector('button');b.disabled=true;const{error}=await sb.from('messages').insert({student:sid,body});msgSending=false;b.disabled=false;
- if(error){msg('Couldn’t send your message. '+(error.message||''));return}ta.value='';delete msgDraft[sid];await msgLoad();chatLog(id);$('#chatin')?.focus()});
+ <form class="chatform" data-chat="${esc(id||'')}"><textarea id="chatin" maxlength="4000" placeholder="${isT?'Write a reply…':'Type your question…'}" aria-label="Message">${esc(msgDraft[sid]||'')}</textarea><label class="btn ghost" title="Attach a picture"><input type="file" accept="image/*" id="chatimg" hidden>📷 Picture</label><button class="btn">Send</button></form><div id="picprev"></div>
+ <p class="small mute" style="margin-top:6px">Press Ctrl+Enter to send. You can attach a picture, or paste one into the message box.</p><p id="flash" class="small" role="status" style="color:var(--bad)"></p>`;chatLog(id);picShow()}
+document.addEventListener('submit',async e=>{const f=e.target.closest('form[data-chat]');if(!f)return;e.preventDefault();if(msgSending)return;const id=f.dataset.chat||null,sid=chatSid(id),ta=$('#chatin'),body=ta.value.trim();if(!body&&!chatPic)return;
+ msgSending=true;const b=f.querySelector('button.btn:not(label)');b.disabled=true;let row={student:sid,body},error=null;
+ if(chatPic){const pth=`${sid}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;({error}=await sb.storage.from('chat').upload(pth,chatPic.blob,{contentType:'image/jpeg'}));row.image=pth}
+ if(!error)({error}=await sb.from('messages').insert(row));msgSending=false;b.disabled=false;
+ if(error){msg('Couldn’t send your message. '+(error.message||''));return}ta.value='';if(chatPic){URL.revokeObjectURL(chatPic.url);chatPic=null;picShow()}delete msgDraft[sid];await msgLoad();chatLog(id);$('#chatin')?.focus()});
 document.addEventListener('input',e=>{if(e.target.id==='chatin'){const r=route();msgDraft[chatSid(r.v.slice(5)||null)]=e.target.value}});
 document.addEventListener('keydown',e=>{if(e.target.id==='chatin'&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();e.target.form.requestSubmit()}});
+document.addEventListener('change',e=>{if(e.target.id==='chatimg'){picPrep(e.target.files[0]);e.target.value=''}});
+document.addEventListener('paste',e=>{if(e.target.id!=='chatin')return;const f=[...(e.clipboardData?.files||[])].find(x=>/^image\//.test(x.type));if(f){e.preventDefault();picPrep(f)}});
+document.addEventListener('click',e=>{if(e.target.id==='picdel'){URL.revokeObjectURL(chatPic.url);chatPic=null;picShow()}});
 document.addEventListener('change',e=>{if(e.target.id==='newchat'&&e.target.value)location.hash='chat-'+e.target.value});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&booted){msgLoad();const r=route();if(r.v==='chat'&&!isT||r.v.startsWith('chat-'))msgRead(chatSid(r.v.slice(5)||null))}});
 function heroLive(){const svg=document.querySelector('#hero svg.hp');if(!svg||matchMedia('(prefers-reduced-motion: reduce)').matches)return;svg.classList.add('live');
