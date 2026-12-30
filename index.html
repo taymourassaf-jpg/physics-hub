@@ -199,7 +199,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=u=>{u=String(u||'').trim();if(/^slides\/[\w-]+\.(pptx|pdf)$/.test(u))return new URL(u,location.href).href;return/^https:\/\//i.test(u)?u:''};
 const DECKS=["ap-u3", "ap-u4", "ap-u5", "ap-u6", "ap-u7", "ap-u8", "ap2-u10", "ap2-u11", "ap2-u12", "ap2-u13", "ap2-u14", "ap2-u15", "ap2-u9", "ce-u10", "ce-u13", "ce-u8", "ce-u9", "cm-u1", "forces", "ib-a5", "ib-b1", "ib-b2", "ib-b3", "ib-c2", "ib-c3", "ib-c4", "ib-c5", "ib-d1", "ib-d3", "ib-e1", "ib-e2", "ib-e3", "ib-e4", "ib-e5", "kinematics"];
-function addDecks(){for(const u of units){if(!DECKS.includes(u.id))continue;u.slides=(u.slides||[]).filter(x=>x.id!=='deck');u.slides.unshift({id:'deck',title:(u.title||'Unit')+': lesson slides',url:'slides/'+u.id+'.pptx',pdf:'slides/'+u.id+'.pdf',pages:8,builtin:true})}}
+function addDecks(){for(const u of units){if(!DECKS.includes(u.id))continue;u.slides=(u.slides||[]).filter(x=>x.id!=='deck');u.slides.unshift({id:'deck',title:(u.title||'Unit')+': lesson slides',url:'slides/'+u.id+'.pptx',pdf:'slides/'+u.id+'.pdf',pages:18,builtin:true})}}
 const ico=(p,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const num=r=>parseFloat(String(r).replace(/,/g,'').replace(/\s*[x×*]\s*10\s*\^\s*/i,'e').replace(/\s+/g,''));
@@ -220,7 +220,7 @@ const pv=(s,id)=>s?.prog?.[id]||{};
 const mainVid=u=>(u.videos||[]).find(v=>safeUrl(v.url));
 const LOCK='<path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="5" y="11" width="14" height="10" rx="2"/>';
 function steps(u,s=st){const g=pv(s,u.id),out=[];const d=deckOf(u);
- if(d){const n=d.pages,seen=(g.seen||[]).filter(i=>i<n).length;out.push({k:'slides',name:'Slides',frac:seen/n,done:seen>=n,detail:`${seen} of ${n} slides viewed`})}
+ if(d){const n=d.pages,seen=(g.seen||[]).filter(i=>i<n).length,done=!!g.slidesAt||seen>=n;/* slidesAt: finished once, stays finished if the deck later gets longer */out.push({k:'slides',name:'Slides',frac:done?1:seen/n,done,detail:done?'Slides viewed':`${seen} of ${n} slides viewed`})}
  else if((u.slides||[]).length){const done=!!g.slidesOpened;out.push({k:'slides',name:'Slides',frac:done?1:0,done,detail:done?'Opened':'Not opened yet'})}
  if(mainVid(u)){const f=Math.min(1,g.vid||0),done=!!g.video;out.push({k:'video',name:'Video',frac:done?1:f,done,detail:done?'Watched':f>0.01?`${Math.round(f*100)}% watched`:'Not started'})}
  if((u.mcq||[]).length+(u.frq||[]).length){const sb2=g.sub;out.push({k:'practice',name:'Practice',frac:sb2?1:0,done:!!sb2,detail:sb2?`Submitted · scored ${sb2.pct}%`:'Not submitted yet'})}
@@ -243,16 +243,16 @@ function lockedHTML(u,k){const S=steps(u),i=S.findIndex(x=>x.k===k),prev=S.slice
 
 // slides step: page-by-page viewer that records each slide seen
 let sIdx={};
-function deckCur(u,d){const g=pv(st,u.id),seen=g.seen||[];if(sIdx[u.id]==null){let f=0;while(f<d.pages-1&&seen.includes(f))f++;sIdx[u.id]=seen.length>=d.pages?0:f}return Math.max(0,Math.min(sIdx[u.id],d.pages-1))}
+function deckCur(u,d){const g=pv(st,u.id),seen=g.seen||[];if(sIdx[u.id]==null){let f=0;while(f<d.pages-1&&seen.includes(f))f++;sIdx[u.id]=g.slidesAt||seen.length>=d.pages?0:f}return Math.max(0,Math.min(sIdx[u.id],d.pages-1))}
 function seeSlide(u,i){if(isT&&!st.track)return false;const g=P(u.id);g.seen=g.seen||[];if(g.seen.includes(i))return false;g.seen.push(i);st.doing='Slides: '+tt(u);touched(u);save();return true}
 function slidesStep(u){const d=deckOf(u),others=(u.slides||[]).filter(x=>x!==d);let h=editing?addForm('slides',u):'';
- if(d){const n=d.pages,i=deckCur(u,d),seen=pv(st,u.id).seen||[],cnt=seen.filter(k=>k<n).length+(seen.includes(i)?0:1),all=cnt>=n;
+ if(d){const n=d.pages,i=deckCur(u,d),seen=pv(st,u.id).seen||[],cnt=seen.filter(k=>k<n).length+(seen.includes(i)?0:1),was=!!pv(st,u.id).slidesAt,all=was||cnt>=n;
   h+=`<div class="card deck"><div class="row"><b>${esc(d.title)}</b><span class="small mute">Slide ${i+1} of ${n}</span></div>
-  <div class="stage"><img src="slides/${esc(u.id)}/${i+1}.jpg" alt="Slide ${i+1} of ${n} of ${esc(d.title)}">${i<n-1?`<link rel="prefetch" href="slides/${esc(u.id)}/${i+2}.jpg">`:''}</div>
+  <div class="stage"><img src="slides/${esc(u.id)}/${i+1}.jpg?v=2" alt="Slide ${i+1} of ${n} of ${esc(d.title)}">${i<n-1?`<link rel="prefetch" href="slides/${esc(u.id)}/${i+2}.jpg?v=2">`:''}</div>
   <div class="row deckbar"><button class="btn ghost" data-act="sgo" data-u="${esc(u.id)}" data-i="${i-1}" ${i?'':'disabled'}>← Previous</button>
   <div class="dots">${Array.from({length:n},(_,k)=>`<button class="dt ${k===i?'cur':''} ${seen.includes(k)||k===i?'seen':''}" data-act="sgo" data-u="${esc(u.id)}" data-i="${k}" aria-label="Slide ${k+1}${seen.includes(k)?', viewed':''}"></button>`).join('')}</div>
   ${i<n-1?`<button class="btn" data-act="sgo" data-u="${esc(u.id)}" data-i="${i+1}">Next →</button>`:all&&mainVid(u)?`<button class="btn coral" data-act="tab" data-tab="video">Watch the video →</button>`:all&&stepOf(u,'practice')?`<button class="btn coral" data-act="tab" data-tab="practice">Start practice →</button>`:'<span></span>'}</div>
-  <p class="small ${all?'okt':'mute'}" style="margin:10px 0 0">${all?`All ${n} slides viewed.${mainVid(u)?' The video is unlocked.':''}`:`${cnt} of ${n} slides viewed. View every slide to unlock the ${mainVid(u)?'video':'next step'}.`} You can also use the ← → keys.</p>
+  <p class="small ${all?'okt':'mute'}" style="margin:10px 0 0">${all?`${cnt>=n?`All ${n} slides viewed.`:'You have completed the slides.'}${mainVid(u)?' The video is unlocked.':''}`:`${cnt} of ${n} slides viewed. View every slide to unlock the ${mainVid(u)?'video':'next step'}.`} You can also use the ← → keys.</p>
   <p class="small" style="margin:8px 0 0"><a href="${esc(safeUrl(d.url))}" target="_blank" rel="noopener">Download PowerPoint</a> · <a href="${esc(safeUrl(d.pdf))}" target="_blank" rel="noopener">Open as PDF</a></p></div>`}
  if(others.length)h+=`${d?'<h3 style="margin-top:22px">More slides from your teacher</h3>':''}<div class="grid wide">${others.map(it=>mediaHTML('slides',u,it)).join('')}</div>${d?'':'<p class="small mute">Open the slides to complete this step.</p>'}`;
  if(!d&&!others.length&&!editing)h+='<div class="empty">No slides for this unit yet.</div>';
@@ -301,10 +301,10 @@ function feedback(u,sub){const first=(myName||'').split(' ')[0],F=[],d=deckOf(u)
  const qm=Object.fromEntries((u.mcq||[]).map(q=>[q.id,q])),qf=Object.fromEntries((u.frq||[]).map(q=>[q.id,q]));
  const wm=sub.items.filter(x=>x.t==='m'&&!x.ok),wn=sub.items.filter(x=>x.t==='f'&&x.ok===false),bl=sub.items.filter(x=>x.t==='m'?x.pick==null:x.ok===false&&!x.v).length,tx=sub.items.filter(x=>x.text&&x.v);
  const p=sub.pct;F.push(p>=90?`<b>Excellent work${first?', '+esc(first):''}!</b> You clearly understand ${esc(tt(u))}.`:p>=70?`<b>Good work${first?', '+esc(first):''}.</b> You have the main ideas of ${esc(tt(u))}; a few details need tightening.`:p>=50?`<b>You’re on your way${first?', '+esc(first):''}.</b> Some key ideas in ${esc(tt(u))} need another look before they stick.`:`<b>Let’s strengthen the basics${first?', '+esc(first):''}.</b> Go back through the key ideas of ${esc(tt(u))}, then try the practice again.`);
- if(wm.length){const tops=wm.map(x=>qm[x.id]).filter(Boolean).map(q=>'“'+esc(q.t.split(' ').slice(0,8).join(' '))+'…”');F.push(`<b>Concepts:</b> you missed ${wm.length} multiple-choice question${wm.length>1?'s':''} (${tops.join('; ')}). Read each explanation below, then revisit the ideas behind them.${slide(3,'Key ideas')}${slide(6,'Common mistakes')}`)}
+ if(wm.length){const tops=wm.map(x=>qm[x.id]).filter(Boolean).map(q=>'“'+esc(q.t.split(' ').slice(0,8).join(' '))+'…”');F.push(`<b>Concepts:</b> you missed ${wm.length} multiple-choice question${wm.length>1?'s':''} (${tops.join('; ')}). Read each explanation below, then revisit the ideas behind them.${slide(5,'Key ideas')}${slide(15,'Common mistakes')}`)}
  for(const x of wn){if(!x.v)continue;const q=qf[x.id],pp=q?.parts.find(z=>z.id===x.pid);if(!pp)continue;const v=num(x.v),a=parseFloat(pp.a);let why='Write the equation first, substitute with units, then check the size of the answer.';
   if(isFinite(v)&&a){const r=v/a,lg=Math.log10(Math.abs(r));if(r<0)why='The size is close but the sign is wrong: check which direction you chose as positive.';else if(Math.abs(lg-Math.round(lg))<0.02&&Math.round(lg)!==0)why=`Your answer is off by a factor of 10${Math.round(lg)>0?'':'⁻'}${'⁰¹²³⁴⁵⁶⁷⁸⁹'[Math.abs(Math.round(lg))]||'^'+Math.abs(Math.round(lg))}: check unit conversions (cm, mm, µ, n) and powers of ten.`;else if(Math.abs(r-2)<0.05||Math.abs(r-0.5)<0.03)why=`Your answer is ${r>1?'double':'half'} the correct value: look for a missing or extra ½ or factor of 2.`;else if(Math.abs(Math.sqrt(Math.abs(v))-a)/Math.abs(a)<0.03||Math.abs(v-a*a)/Math.abs(a*a)<0.03)why='It looks like a square or square root was missed: check every squared term.'}
-  F.push(`<b>Calculation:</b> you wrote ${esc(x.v)}${pp.u?' '+esc(pp.u):''}; the answer is ${esc(pp.a)}${pp.u?' '+esc(pp.u):''}. ${why}${slide(4,'Key equations')}${slide(5,'Worked example')}`)}
+  F.push(`<b>Calculation:</b> you wrote ${esc(x.v)}${pp.u?' '+esc(pp.u):''}; the answer is ${esc(pp.a)}${pp.u?' '+esc(pp.u):''}. ${why}${slide(7,'Key equations')}${slide(8,'Worked example')}`)}
  if(bl)F.push(`<b>Blanks:</b> you left ${bl} answer${bl>1?'s':''} empty. Always write something: a partly right method still teaches you more than a blank.`);
  if(tx.length)F.push('<b>Written answers:</b> compare what you wrote with the model answer in the corrections below, and fix anything that is missing.');
  F.push(p>=70?`<b>Next step:</b> ${u.quiz?.length?'take the unit quiz to test yourself under time, or ':''}move on to your next unit.`:'<b>Next step:</b> review the slides above, then press “Try the practice again”. Your best score is kept.');
